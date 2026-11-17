@@ -1,0 +1,69 @@
+# Translated engine: the game as native code
+
+`pop_ww.exe` runs the original game as native C++. It is not an emulator: the verified reference Java in
+`ww/src` is translated to C++ mechanically and linked against a small runtime.
+
+## Pipeline
+
+```
+ww/src/*.java  (generated reference, unchanged)
+   + tools/port_patches.py   asserting desktop patches (exact text, exact match counts)
+   + tools/port_java/*.java  PortConfig (wide view), PortMenu (PC options), PortNative (stub)
+   -> tools/j2cpp/J2Cpp.java  Java -> C++17, driven by javac's attributed syntax trees
+   -> ww/port/gen/          generated C++ (tracked, do not edit)
+ww/port/engine/   jrt (Java core), midp (Graphics/Image/Font/RMS/Sound/Player), engine_glue, host_win32
+```
+
+The translator makes Java semantics explicit (left-to-right evaluation, wrapping arithmetic, masked
+shifts, Java exceptions for bounds/null/division and array stores, interned literals, reference
+counting) and names methods consistently across inheritance families; see `tools/j2cpp/J2Cpp.java`.
+The runtime (`engine/midp.*`) implements the MIDP 1.0/2.0 and Nokia UI slice the Prince of Persia
+games use, shared by the four ports.
+
+### Game loop and clock
+
+Warrior Within runs everything on its own thread (`Game.run`): it loads behind splash screens timed by busy-waits, then loops "repaint + serviceRepaints, then `Thread.yield()` until 1000/14 ms have passed"; all game logic is inside `Game.paint`. The port runs that thread as a fiber (`engine_glue.cpp`) on a deterministic game clock: `Thread.yield()` advances it 1 ms, `Thread.sleep(n)` n ms; `serviceRepaints()` paints and ends the tick, a pending `repaint()` is painted at the next yield/sleep and ends the tick, and 100 ms of clock without a paint also ends one so input keeps flowing. A tick is therefore one frame of the original (about 71 ms of game clock in play), and the host shows it after that much real time. Key events are delivered between ticks, as the phone's event thread did.
+
+The game seeds `java.util.Random` from the clock; the port seeds it once per run (fixed for the checks).
+
+One original quirk is reproduced on purpose: a loader copies from a `byte[][]` into a `byte[]` with `System.arraycopy`, which throws `ArrayStoreException` on a JVM; the runtime's `arraycopy` checks element types the same way.
+
+## Equivalence with the original bytecode
+
+`python tools/check_engine.py` runs the **original class files** on a JVM
+(`tools/reference_checks/EngineOracle.java`, drawing stubbed out by `engine_adapter/`) and the
+built `pop_ww_check.exe` side by side with the same key script, clock and random seed, and after
+every tick compares a fingerprint of every static field of the game's classes, the canvas and every
+game object held in static fields. The oracle's copies of the original classes have their
+`java/lang/System` and `java/lang/Thread` references rewritten to `oracle/OracleSyst` and
+`oracle/OracleThread` (constant pool only): the clock and scheduler the native glue implements.
+
+The shipped Release engine at the original 352 width matches the original class files field for field over 22,591 fuzzed ticks in ten scenarios (boot, menus, options, the opening cutscene, the first level and the pause menu); state under random input, not pixels.
+
+Limits, stated plainly: it compares state, not pixels; fuzzed input explores the first parts of the
+game well and deeper parts only by chance; no playthrough is recorded and replayed.
+
+## Desktop changes
+
+All in `tools/port_patches.py` and `tools/port_java`; no field is added to the game's classes and
+every helper returns the original value at width 352 with the original menus.
+
+### Widescreen
+
+Every frame is drawn with the original 352-pixel layout translated to the centre of the screen and the side strips cleared, so menus, the HUD and every interface screen keep their look. Only the level is drawn at full width: the camera clamp (`level - 352`), the camera's look-ahead target (shifted so the prince stays centred), the actor visibility box (281 world units, the screen at the 5/4 world scale), the tile ring buffer (19 columns of 20 pixels on the phone, enough for the view plus 28 pixels in a wide view) and its four wrapped blits use the view width. Levels narrower than the screen are shown whole, centred. The cinematic letterbox bands span the screen.
+
+### Frame rate and interpolation
+
+Presentation is independent of the tick. Draw calls of level frames are recorded and tagged by layer;
+in-between frames replay them, starting from the screen as it was before the tick painted (the game
+repaints some parts incrementally), with the world layer moved part of the way back to where it was
+drawn on the previous tick. The level is blitted from a wrapped scroll buffer, so its blits replay
+shifted inside their own, unmoved clips together with the buffer's wrapped copies.
+`pop_ww_check --verify-replay` confirms that replaying at alpha 1 reproduces each tick's frame
+exactly.
+
+### Input, saves, data
+
+Keyboard and XInput gamepad map to the phone keys by context (`popapi::inputContext`): Jump is Up in play (with Left/Right held it sends keypad 1/3, the diagonal jumps) and Select in menus. The N90 build tracks one key at a time, so after a key is released the host re-presses the most recent key still held (a direction after a jump or an attack), as a player on the phone would. The save is the original record store `POPWW` in
+`%LOCALAPPDATA%\PrinceOfPersiaWW`. Game data is read from the user's JAR (SHA-256 checked, other builds
+with the same layout offered with a warning).

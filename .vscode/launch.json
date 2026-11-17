@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Prince of Persia: Warrior Within",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/ww/port/build/Debug/pop_ww.exe",
+      "args": ["--width", "569"],
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Build Debug"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Original game, extracted/decoded data, screenshots and analysis artifacts
+*.jar
+*.jad
+tools/midp-stubs/
+ww/extracted/
+ww/analysis/
+*.png
+*.bmp
+*.ppm
+*.log
+__pycache__/
+*.pyc
+.venv/
+ww/port/build*/
+ww/port/dist/
+CMakeUserPresets.json
+.vs/
+
+# Local native game progress
+*.sav
+*.sav.tmp

@@ -1,0 +1,14 @@
+# Rename map for Prince of Persia: Warrior Within (N90 build), read by tools/renamer/ChRenamer.java.
+# Lines: class <old> <new> | field <Class.old> <new> | method <Class.old(Params)> <new>.
+# Rename only after inspecting call sites. Same-named fields (the obfuscator gives several fields of
+# one class the same name with different types) are renamed automatically to name_typecode by
+# tools/build_reference.py (e.g. d.a:I -> a_i), keyed by descriptor.
+
+# Image/font bank: decodes Gameloft sprite data (modules, frames, palettes) and draws bitmap text.
+class a Sprite
+# Five resource slots (byte data plus short offset tables).
+class b Pack
+# Game objects: the prince, enemies, traps, projectiles (position, animation, AI state).
+class c Actor
+# The canvas and its thread: states, menus, level loading, rendering, input, sound, saves.
+class d Game
