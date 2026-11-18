@@ -91,11 +91,15 @@ def auto_names(classes: Path, javap: Path) -> list[str]:
     import re
     from collections import defaultdict
     lines = []
+    parents, declared = {}, {}
     for c in sorted(classes.rglob("*.class")):
         name = c.relative_to(classes).with_suffix("").as_posix()
         out = subprocess.run([str(javap), "-p", "-s", "-cp", str(classes), name.replace("/", ".")],
                              capture_output=True, text=True, check=True).stdout.splitlines()
+        sup = re.search(r"class [\w.$]+ extends ([\w.$]+)", "\n".join(out[:3]))
+        parents[name] = sup.group(1).replace(".", "/") if sup else None
         fields, methods = defaultdict(list), defaultdict(list)
+        declared[name] = methods
         pending = None
         for line in out:
             m = re.match(r"^  (?:[\w$.\[\]<>, ]+ )?([\w$]+)(\(.*\))?(?: throws .*)?;$", line)
@@ -118,6 +122,75 @@ def auto_names(classes: Path, javap: Path) -> list[str]:
         for (member, params), descs in methods.items():
             if len(descs) > 1:
                 lines += [f"method {simple}.{member}{d} {member}_{type_code(d[d.index(')') + 1:])}" for d in descs]
+    # A subclass method with the parameters of an inherited one but another return type (it does not
+    # override it in the bytecode; Java would require it to) is renamed the same way. And a subclass
+    # method that overrides a renamed one (same name and descriptor) must take the same new name, or
+    # it would stop overriding it.
+    renamed = {}
+    for line in lines:
+        kind, key, new = line.split()
+        if kind == "method":
+            renamed[key] = new
+    done = set(lines)
+
+    def add(line):
+        if line not in done:
+            lines.append(line)
+            done.add(line)
+            kind, key, new = line.split()
+            renamed[key] = new
+
+    # base classes first, so a rename propagates down whole chains
+    def depth(n):
+        d = 0
+        while parents.get(n) in declared:
+            n, d = parents[n], d + 1
+        return d
+
+    for name in sorted(declared, key=depth):
+        methods = declared[name]
+        simple = name.rsplit("/", 1)[-1]
+        for (member, params), descs in methods.items():
+            if len(descs) > 1:
+                continue
+            p = parents.get(name)
+            while p in declared:
+                psimple = p.rsplit("/", 1)[-1]
+                inherited = declared[p].get((member, params), [])
+                if descs[0] in inherited and f"{psimple}.{member}{descs[0]}" in renamed:
+                    add(f"method {simple}.{member}{descs[0]} {renamed[f'{psimple}.{member}{descs[0]}']}")
+                    break
+                if inherited and descs[0] not in inherited:
+                    add(f"method {simple}.{member}{descs[0]} {member}_{type_code(descs[0][descs[0].index(')') + 1:])}")
+                    break
+                p = parents.get(p)
+    # Override groups: every class in an inheritance chain that declares the same name and
+    # descriptor as a renamed method takes the same new name (upwards too: a subclass may be the one
+    # whose overloads forced the rename).
+    def chain(n):
+        out = []
+        while n in declared:
+            out.append(n)
+            n = parents.get(n)
+        return out
+
+    changed = True
+    while changed:
+        changed = False
+        for name in declared:
+            for anc in chain(name)[1:]:
+                for (member, params), descs in declared[name].items():
+                    for d in descs:
+                        if d not in declared[anc].get((member, params), []):
+                            continue
+                        a_key = f"{anc.rsplit('/', 1)[-1]}.{member}{d}"
+                        s_key = f"{name.rsplit('/', 1)[-1]}.{member}{d}"
+                        if a_key in renamed and s_key not in renamed:
+                            add(f"method {s_key} {renamed[a_key]}")
+                            changed = True
+                        elif s_key in renamed and a_key not in renamed:
+                            add(f"method {a_key} {renamed[s_key]}")
+                            changed = True
     return lines
 
 

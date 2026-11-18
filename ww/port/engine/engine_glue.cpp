@@ -45,6 +45,7 @@ jlong g_clock = 0;
 jlong g_boundary = 0;             // clock at the end of the previous tick
 jlong g_lastTickMs = 71;
 bool g_recording = false;
+int g_recordedTicks = 0;           // consecutive recorded level frames (no in-betweens across a cut)
 constexpr jlong kClockStart = 1000000;   // any value; the game only uses differences
 constexpr jlong kIdleTickMs = 100;
 
@@ -75,8 +76,10 @@ void paintNow(Canvas* canvas) {
     if (g_recording) {
         recorderFinish();
         g_base.swap(g_nextBase);
+        ++g_recordedTicks;
     } else {
         recorderDrop();
+        g_recordedTicks = 0;
     }
 }
 
@@ -213,7 +216,7 @@ void tick() {
 }
 
 bool renderInterpolated(double alpha) {
-    if (!g_started || !g_options.interpolation || !recorderHasFrame() || g_screen == nullptr) return false;
+    if (!g_started || !g_options.interpolation || !recorderHasFrame() || g_screen == nullptr || g_recordedTicks < 2) return false;
     if (g_interp == nullptr || g_interp->width != g_screen->width) g_interp = Image::createImage(g_screen->width, g_screen->height);
     if (g_base.size() == g_interp->pixels.size()) g_interp->pixels = g_base;
     Ref<Graphics> g = g_interp->getGraphics();
