@@ -46,22 +46,22 @@ namespace fs = std::filesystem;
 using pop::launcher::LauncherConfig;
 
 // ---------------------------------------------------------------------
-// Palette. The banner is a moonlit night in blue and violet with one fire
-// (the orb in the hero's hand), so the panel continues the night -- icy blue
-// captions like the SOUL lettering, a violet rule like DARKNESS -- and the one
-// warm colour is kept for Play. SeamColorFor below samples the artwork's own
-// last row so the panel actually blends into it.
+// Palette. The banner is the Remastered poster: a ruined fortress in grey
+// smoke and ash, the title in bone-white steel over torn blood-red strokes. The
+// panel continues it -- charcoal ash, bone text, captions and the rule in the
+// strokes' red -- and the strongest red is kept for Play. SeamColorFor below
+// samples the artwork's own last row so the panel actually blends into it.
 // ---------------------------------------------------------------------
-constexpr COLORREF kBackground = RGB(8, 8, 16);
-constexpr COLORREF kPanel = RGB(13, 12, 22);
-constexpr COLORREF kPanelHigh = RGB(28, 26, 46);
-constexpr COLORREF kRule = RGB(104, 82, 160);   // the DARKNESS violet
-constexpr COLORREF kText = RGB(226, 228, 240);
-constexpr COLORREF kCaption = RGB(140, 176, 228); // the SOUL ice blue
-constexpr COLORREF kMuted = RGB(124, 128, 152);
-constexpr COLORREF kFire = RGB(236, 142, 52);    // the orb
-constexpr COLORREF kGood = RGB(170, 200, 255);
-constexpr COLORREF kBad = RGB(232, 112, 112);
+constexpr COLORREF kBackground = RGB(12, 10, 10);
+constexpr COLORREF kPanel = RGB(19, 16, 16);
+constexpr COLORREF kPanelHigh = RGB(40, 34, 33);
+constexpr COLORREF kRule = RGB(156, 26, 20);     // the title strokes
+constexpr COLORREF kText = RGB(236, 230, 222);   // the bone-white steel
+constexpr COLORREF kCaption = RGB(214, 72, 54);  // a lighter stroke red
+constexpr COLORREF kMuted = RGB(150, 140, 134);  // the ash
+constexpr COLORREF kFire = RGB(178, 30, 24);     // Play: the deepest stroke red
+constexpr COLORREF kGood = RGB(226, 206, 168);
+constexpr COLORREF kBad = RGB(244, 104, 84);
 
 // Layout in logical (96-dpi) pixels; every use goes through Impl::S().
 //
@@ -651,26 +651,26 @@ void PaintButton(Impl& impl, const Button& button, DRAWITEMSTRUCT* item) {
     const bool focused = (item->itemState & ODS_FOCUS) != 0;
 
     COLORREF face = kPanelHigh;
-    COLORREF border = RGB(56, 50, 88);
+    COLORREF border = RGB(74, 64, 62);
     COLORREF label = kText;
     if (button.style.primary) {
-        face = pressed ? RGB(184, 100, 30) : (button.hovered ? RGB(250, 166, 82) : kFire);
-        border = RGB(255, 200, 140);
-        label = RGB(30, 14, 4);
+        face = pressed ? RGB(120, 18, 14) : (button.hovered ? RGB(212, 46, 34) : kFire);
+        border = RGB(240, 128, 108);
+        label = RGB(250, 242, 234);
     } else if (button.style.selected) {
-        face = pressed ? RGB(58, 50, 104) : RGB(48, 40, 88);
+        face = pressed ? RGB(70, 30, 27) : RGB(86, 34, 30);
         border = kCaption;
         label = kGood;
     } else if (pressed) {
-        face = RGB(40, 36, 66);
+        face = RGB(54, 46, 44);
     } else if (button.hovered) {
-        face = RGB(40, 36, 66);
+        face = RGB(54, 46, 44);
         border = kRule;
     }
     if (disabled) {
-        face = RGB(24, 22, 34);
-        border = RGB(42, 40, 58);
-        label = RGB(92, 92, 112);
+        face = RGB(28, 24, 24);
+        border = RGB(48, 42, 41);
+        label = RGB(108, 100, 97);
     }
 
     HBRUSH faceBrush = CreateSolidBrush(face);
@@ -780,7 +780,7 @@ void PaintWindow(Impl& impl, HDC target) {
                      width - 2 * margin, impl.S(38), impl.status,
                      DT_LEFT | DT_WORDBREAK | DT_EDITCONTROL);
     }
-    DrawTextLine(dc, impl.captionFont, RGB(84, 82, 120), margin, impl.P(kVersionY),
+    DrawTextLine(dc, impl.captionFont, RGB(112, 100, 96), margin, impl.P(kVersionY),
                  width - 2 * margin, impl.S(18), POP_LAUNCHER_TITLE L" " POP_LAUNCHER_VERSION_W,
                  DT_LEFT | DT_SINGLELINE | DT_VCENTER);
 
@@ -789,7 +789,7 @@ void PaintWindow(Impl& impl, HDC target) {
     // successful "you are up to date" is not news and stays quiet.
     if (!impl.updateNote.empty()) {
         const int noteWidth = impl.ButtonX() - margin - impl.S(20);
-        const COLORREF noteColor = impl.updateState == UpdateState::Failed ? kMuted : kFire;
+        const COLORREF noteColor = impl.updateState == UpdateState::Failed ? kMuted : kCaption;
         DrawTextLine(dc, impl.uiFont, noteColor, margin, impl.P(kUpdateY), noteWidth,
                      impl.S(28), impl.updateNote, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
     }

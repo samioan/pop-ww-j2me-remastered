@@ -142,6 +142,7 @@ void configure(const Options& options) {
     const bool widthChanged = g_started && PortConfig::screenWidth != options.screenWidth;
     PortConfig::screenWidth = options.screenWidth;
     PortConfig::directTiles = options.interpolation;
+    PortConfig::inputBuffer = options.inputBuffer;
     if (widthChanged) PortConfig::widthChanged();
 #endif
     if (!options.interpolation) recorderDrop();
@@ -180,6 +181,7 @@ void start(std::int64_t randomSeed, bool) {
     PortConfig::clinit();
     PortConfig::screenWidth = g_options.screenWidth;
     PortConfig::directTiles = g_options.interpolation;
+    PortConfig::inputBuffer = g_options.inputBuffer;
     // before Game's static initializer, which sizes the tile buffer for the widest view
     if (g_options.optionsMenu) PortConfig::desktop = true;
 #endif
@@ -263,7 +265,8 @@ double tickSeconds() { return (g_lastTickMs > 0 ? g_lastTickMs : 1) / 1000.0; }
 int gameState() { return g_started ? Game::a_i : -1; }
 int levelIndex() { return g_started ? Game::I : -1; }
 bool inGameplay() { return g_started && Game::a_i == 16 && !Game::h_z && !Game::o_z; }
-int inputContext() { return inGameplay() ? 1 : 0; }
+// The death / arena-over prompt (d_i != 0) is drawn over play and answered with the softkeys.
+int inputContext() { return g_started && Game::a_i == 16 && Game::d_i != 0 ? 2 : inGameplay() ? 1 : 0; }
 
 static void capture(StateSink& sink) {
     sink.prefix = "d.";
@@ -296,8 +299,14 @@ void dumpState(std::vector<std::string>& lines) {
 
 std::string describeState() {
     if (!g_started) return "not started";
-    return "state=" + std::to_string(Game::a_i) + " sub=" + std::to_string(Game::K) + " level=" + std::to_string(Game::I)
+    std::string s = "state=" + std::to_string(Game::a_i) + " sub=" + std::to_string(Game::K) + " level=" + std::to_string(Game::I)
         + " clock=" + std::to_string(g_clock - kClockStart);
+    if (Game::a_i == 16 && Game::b_c != nullptr) {
+        Actor* p = Game::b_c.get();
+        s += " prince=" + std::to_string(p->a_i) + "," + std::to_string(p->b_i) + " k=" + std::to_string(p->k) + " anim=" + std::to_string(p->n)
+            + ((p->g & 524288) ? " fight" : "") + (Game::h_z ? " arena" : "") + (Game::aX != -1 ? " hint=" + std::to_string(Game::aX) + "/" + std::to_string(Game::aW) : "") + (Game::o_z ? " cine" : "") + " held=" + std::to_string(Game::bs) + " new=" + std::to_string(Game::bt);
+    }
+    return s;
 }
 
 std::string fontMetrics() { return pop::fontMetrics(); }

@@ -304,6 +304,8 @@ struct MIDlet : Object {
 struct PortNative {
     static void layerScreen();
     static void layerWorld(jint originX, jint originY);
+    // The current layer's view is the target's clip from now on (set once the game has set it).
+    static void layerClip();
     static void layerTiles(jint originX, jint originY) { layerTiles(0, originX, originY); }
     static void layerTiles(jint id, jint originX, jint originY);
     static void layerActor(const Ref<Object>& actor, jint screenX, jint screenY);

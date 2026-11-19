@@ -3,8 +3,8 @@
 // The launcher's banner artwork.
 //
 // Ported from shadowkey-decomp's port/src/launcher/banner.h. The image is a
-// JPEG embedded as an RCDATA resource (assets/banner.jpg, made from
-// assets/banner_source.jpg by tools/make_banner.py) and decoded at startup
+// JPEG embedded as an RCDATA resource (assets/banner.jpg, made by
+// tools/make_art.py) and decoded at startup
 // through WIC, the system image decoder, so nothing is vendored for it.
 
 #include <cstddef>

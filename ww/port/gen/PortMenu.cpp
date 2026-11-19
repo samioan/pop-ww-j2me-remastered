@@ -32,6 +32,9 @@ void PortMenu::close() {
    PortNative::settingsClosed();
    (Game::a_i = PortMenu::returnState);
    (Game::c_i = 0);
+   if (((PortMenu::returnState == 17))) {
+      (Game::f_i = -1);
+   }
 }
 
 jint PortMenu::count() {

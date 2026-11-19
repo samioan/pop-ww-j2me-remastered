@@ -42,6 +42,10 @@ final class PortMenu {
       PortNative.settingsClosed();
       Game.a_i = returnState;
       Game.c_i = 0;
+      if (returnState == 17) {
+         // the pause menu redraws the level and its hatching (Game.X) over this screen
+         Game.f_i = -1;
+      }
    }
 
    private static int count() {

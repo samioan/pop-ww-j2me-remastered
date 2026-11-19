@@ -50,7 +50,7 @@ every helper returns the original value at width 352 with the original menus.
 
 ### Widescreen
 
-Every frame is drawn with the original 352-pixel layout translated to the centre of the screen and the side strips cleared, so menus, the HUD and every interface screen keep their look. Only the level is drawn at full width: the camera clamp (`level - 352`), the camera's look-ahead target (shifted so the prince stays centred), the actor visibility box (281 world units, the screen at the 5/4 world scale), the tile ring buffer (19 columns of 20 pixels on the phone, enough for the view plus 28 pixels in a wide view) and its four wrapped blits use the view width. Levels narrower than the screen are shown whole, centred. The cinematic letterbox bands span the screen.
+Every frame is drawn with the original 352-pixel layout translated to the centre of the screen, so menus, the HUD and every interface screen keep their look. Only the level is drawn at full width: the camera clamp (`level - 352`), the camera's look-ahead target (shifted so the prince stays centred), the actor visibility box (281 world units, the screen at the 5/4 world scale), the tile ring buffer (19 columns of 20 pixels on the phone, enough for the view plus 28 pixels in a wide view) and its four wrapped blits use the view width. Levels narrower than the screen are shown whole, centred. The cinematic letterbox bands span the screen. The side strips are settled at the end of each paint (`PortConfig.endFrame`): a paint that drew the level covered them, and while the level is still on them in play, the pause menu or a message over it they keep it, as the centre keeps the game's last picture (ticks that draw nothing, such as the one that opens the pause menu, no longer flash black strips); every other screen gets black strips. The pause menu draws the level once and then only its box, and its hatching spans the screen; leaving PC OPTIONS for the pause menu redraws it. The one-tick blackout at the start of a level covers the screen.
 
 ### Frame rate and interpolation
 
@@ -58,12 +58,19 @@ Presentation is independent of the tick. Draw calls of level frames are recorded
 in-between frames replay them, starting from the screen as it was before the tick painted (the game
 repaints some parts incrementally), with the world layer moved part of the way back to where it was
 drawn on the previous tick. The level is blitted from a wrapped scroll buffer, so its blits replay
-shifted inside their own, unmoved clips together with the buffer's wrapped copies.
+shifted inside their own, unmoved clips together with the buffer's wrapped copies. The world layer's
+anchor is where world (0,0) lands on screen (the camera offset the actors are drawn with), and its clip
+is the view's clip once the game sets it (`PortNative.layerClip`), so actors anywhere in a wide view
+stay visible in in-between frames.
 `pop_ww_check --verify-replay` confirms that replaying at alpha 1 reproduces each tick's frame
 exactly.
 
 ### Input, saves, data
 
-Keyboard and XInput gamepad map to the phone keys by context (`popapi::inputContext`): Jump is Up in play (with Left/Right held it sends keypad 1/3, the diagonal jumps) and Select in menus. The N90 build tracks one key at a time, so after a key is released the host re-presses the most recent key still held (a direction after a jump or an attack), as a player on the phone would. The save is the original record store `POPWW` in
+Keyboard and XInput gamepad map to the phone keys by context (`popapi::inputContext`): Jump is Up in play (with Left/Right held it sends keypad 1/3, the diagonal jumps) and Select in menus. The prompt after a death (or when the arena ends) only reads the softkeys, so there Jump, Attack and Confirm send the left one (TRY AGAIN) and Pause/Back the right one (MAIN MENU). The N90 build tracks one key at a time, so after a key is released the host re-presses the most recent key still held (a direction after a jump or an attack), as a player on the phone would.
+
+The game latches keys once per tick in `Game.paint` (`bt` new this tick, `bs` held) and the prince acts on a jump or attack only in the tick it is new, and only while he stands (state `k` 1), starts a run (2, attack only) or runs (3); his jump reads Up throughout, landing included. A press during a turn, a stop or the run's first step is lost, and so is Right+Jump from standing (the run start ignores the jump, and the jump key replaces Right as the one tracked key). The INPUT BUFFER option (on by default, keyboard page; `input_buffer` in the ini) runs `PortConfig.inputTick` right after the latch: a jump or attack key still held that no reading state has seen yet is put back in `bt` once, at most 5 ticks after the press, when he can act on it. A tap released earlier, a press he already acted on, a fight (sword drawn) and anything outside play are left alone. Off, and in `pop_ww_check` without `--input-buffer`, nothing changes. The stick has a radial deadzone with hysteresis (engage at the deadzone, let go at 60% of it; a flickering stick otherwise double-taps, which turns the prince on a chain) and a wider Left/Right sector (Up/Down from 40 degrees above horizontal, held down to 30), so running with the stick tilted a little up does not jump.
+
+The save is the original record store `POPWW` in
 `%LOCALAPPDATA%\PrinceOfPersiaWW`. Game data is read from the user's JAR (SHA-256 checked, other builds
 with the same layout offered with a warning).

@@ -35,7 +35,9 @@ Options > PC OPTIONS in the game's main menu or pause menu:
   Display   width (auto, 352 original, 554, 666, 740, 970), frame rate,
             smooth motion, fullscreen, scaling, fps counter, pause in background
   Audio     volume, mute
-  Keyboard  select an action, press Enter, then the new key
+  Keyboard  select an action, press Enter, then the new key; INPUT BUFFER
+            (on: a jump or attack held while the prince is busy turning,
+            stopping or starting to run still happens once he can act)
   Gamepad   select an action, press Enter, then the new button
 Up/Down choose, Left/Right change a value, Enter activates, Back returns.
 
@@ -48,6 +50,7 @@ Attack             J, E, Z or Ctrl           X or RT
 Sand power         K, X or Q                 B, Y or LT
 Select (menus)     Enter                     A
 Pause / back       Esc or Backspace          Start / Back
+After a death      Enter, Space or Attack: TRY AGAIN; Esc: MAIN MENU
 Left softkey       Tab
 Phone keypad       0-9 and the numpad still work as the phone's keys
 

@@ -44,7 +44,7 @@ builds carry a `-dev` version and never offer updates.
 | `ww/docs/` | [ROADMAP.md](ww/docs/ROADMAP.md), [NATIVE_ENGINE.md](ww/docs/NATIVE_ENGINE.md), `names.map` |
 | `ww/port/gen/` | The reference Java translated to C++ (generated, tracked) |
 | `ww/port/engine/` | Hand-written Java/MIDP runtime, glue and Win32 host |
-| `ww/port/launcher/` | The launcher (`PrinceOfPersiaWW.exe`) and its original artwork |
+| `ww/port/launcher/` | The launcher (`PrinceOfPersiaWW.exe`) and its artwork |
 | `tools/` | Pipeline and checks; see [tools/README.md](tools/README.md) |
 
 ## Pipeline

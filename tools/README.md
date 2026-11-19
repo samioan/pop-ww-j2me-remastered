@@ -12,7 +12,7 @@ Clank and TES Travels workflows). All scripts resolve project paths relative to 
 | `python tools/check_engine.py` | Original class files vs. the built engine, tick by tick |
 | `python tools/outline.py Game` | Member line ranges; `--big N` filters large methods; `--calls NAME` approximates callers/callees |
 | `python tools/bytecode.py d` | Original instructions in ignored `ww/analysis/` |
-| `python tools/make_art.py` | The launcher's banner and icon, drawn from scratch with Pillow (no game data) |
+| `python tools/make_art.py` | The launcher's banner and icon: drawn from scratch with Pillow, or `--image PATH --face X,Y,SIZE` from a supplied picture (the shipped art) |
 
 `bootstrap.py` contains SHA-256 pins for the tool JARs. Matching copies in sibling projects
 (`../sod-remastered`, the other Prince of Persia ports, gow/rac/tes) are used first; Vineflower
@@ -52,4 +52,8 @@ clock and cooperative scheduler the native glue implements.
 
 `pop_ww_check.exe` options: `--data DIR --ticks N --script FILE --trace FILE --width W
 --options-menu --shot TICK FILE --mid-shot TICK FILE --verify-replay --describe --dump TICK FILE
---save-in FILE --save-out FILE --font-metrics FILE --trace-throws N`.
+--save-in FILE --save-out FILE --font-metrics FILE --trace-throws N --input-buffer
+--describe-every N --black-sides` (`--input-buffer` turns on the PC input buffer, which changes play, so never
+with check_engine; describe shows the prince's position, state `k`, animation and keys;
+`--black-sides` reports wide play ticks, and with `--interpolation` in-between frames, whose side
+strips are black).

@@ -309,6 +309,14 @@ void PortNative::tileBuffer(const Ref<Image>& image, jint w, jint h) {
 }
 void PortNative::layerScreen() { pushLayer(0, nullptr, 0, 0); }
 void PortNative::layerWorld(jint originX, jint originY) { pushLayer(1, nullptr, originX, originY); }
+void PortNative::layerClip() {
+    if (!g_rec.target || g_rec.work.layers.empty()) return;
+    Layer& l = g_rec.work.layers.back();
+    l.clipX = g_rec.target->clipX;
+    l.clipY = g_rec.target->clipY;
+    l.clipW = g_rec.target->clipW;
+    l.clipH = g_rec.target->clipH;
+}
 void PortNative::layerTiles(jint id, jint originX, jint originY) { pushLayer(2, nullptr, originX, originY, id); }
 jint PortNative::settingCount(jint page) { return hostSettingCount(page); }
 Ref<String> PortNative::settingName(jint page, jint index) { return jstr(hostSettingName(page, index)); }

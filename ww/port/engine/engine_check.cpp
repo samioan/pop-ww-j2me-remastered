@@ -3,6 +3,7 @@
 // (tools/reference_checks/EngineOracle.java).
 #include "engine_api.h"
 #include "host_util.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -109,7 +110,8 @@ int main(int argc, char** argv) {
     long long seed = 12345;
     std::string script, trace, dumpPath, fontsPath;
     std::multimap<int, std::string> shots;
-    bool describe = false, interpolation = false, verifyReplay = false, optionsMenu = false;
+    int describeEvery = 50;
+    bool describe = false, interpolation = false, verifyReplay = false, optionsMenu = false, inputBuffer = false, blackSides = false;
     std::multimap<int, std::string> midShots;
     long long replayChecked = 0, replayMismatch = 0, replayFrames = 0;
     for (int i = 1; i < argc; ++i) {
@@ -126,6 +128,7 @@ int main(int argc, char** argv) {
         else if (a == "--save-in") g_saveIn = next();
         else if (a == "--save-out") g_saveOut = next();
         else if (a == "--describe") describe = true;
+        else if (a == "--describe-every") { describe = true; describeEvery = (std::max)(1, std::atoi(next().c_str())); }
 #ifdef _WIN32
         else if (a == "--trace-throws") { g_traceBudget = std::atoi(next().c_str()); pop::g_throwHook = traceThrow; }
 #endif
@@ -135,6 +138,8 @@ int main(int argc, char** argv) {
         else if (a == "--quiet") g_quiet = true;
         else if (a == "--font-metrics") fontsPath = next(); // for the oracle's Font
         else if (a == "--options-menu") optionsMenu = true; // the desktop configuration: OPTIONS entry and desktopFixes
+        else if (a == "--black-sides") blackSides = true; // report wide play ticks with black side strips
+        else if (a == "--input-buffer") inputBuffer = true; // the PC input buffer (changes play; not for the oracle)
         else { std::fprintf(stderr, "unknown option %s\n", a.c_str()); return 2; }
     }
     if (!g_saveIn.empty()) {
@@ -159,6 +164,7 @@ int main(int argc, char** argv) {
     options.screenWidth = width;
     options.interpolation = interpolation;
     options.optionsMenu = optionsMenu;
+    options.inputBuffer = inputBuffer;
     popapi::configure(options);
     popapi::start(seed, true);
     if (!fontsPath.empty()) {
@@ -199,9 +205,28 @@ int main(int argc, char** argv) {
         auto midRange = midShots.equal_range(t);
         for (auto it = midRange.first; it != midRange.second; ++it)
             if (popapi::renderInterpolated(0.5)) writePpm(it->second);
+        if (blackSides && popapi::gameState() == 16 && width > popapi::kBaseWidth) {
+            // a wide play frame whose side strips are (nearly) all black: the level is missing there.
+            // The tick's frame, and with --interpolation an in-between frame (alpha 0.5) too.
+            auto black = [](const popapi::Frame& f) {
+                const int strip = (f.width - popapi::kBaseWidth) / 2;
+                long dark = 0, total = 0;
+                for (int y = 40; y < 380; y += 2)
+                    for (int x = 0; x < strip; x += 2)
+                        for (int side = 0; side < 2; ++side) {
+                            const std::uint32_t p = f.pixels[y * f.width + (side ? f.width - 1 - x : x)];
+                            dark += ((p >> 16 & 255) + (p >> 8 & 255) + (p & 255)) < 24;
+                            ++total;
+                        }
+                return total && dark * 10 > total * 9;
+            };
+            if (black(popapi::frame())) std::printf("black sides at tick %d (%s)\n", t, popapi::describeState().c_str());
+            if (interpolation && popapi::renderInterpolated(0.5) && black(popapi::frame()))
+                std::printf("black sides between ticks %d and %d (%s)\n", t - 1, t, popapi::describeState().c_str());
+        }
         auto shotRange = shots.equal_range(t);
         for (auto it = shotRange.first; it != shotRange.second; ++it) writePpm(it->second);
-        if (describe && (t % 50 == 0 || t == ticks - 1)) std::printf("%d %s\n", t, popapi::describeState().c_str());
+        if (describe && (t % describeEvery == 0 || t == ticks - 1)) std::printf("%d %s\n", t, popapi::describeState().c_str());
     }
     if (verifyReplay) {
         std::printf("replay: %lld world ticks reproduced exactly at alpha 1, %lld mismatches, %lld in-between frames\n",

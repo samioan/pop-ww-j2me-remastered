@@ -16,7 +16,8 @@ The current remaining-work list. Update it in place when work lands.
 - [x] Widescreen (auto, 352, 554, 666, 740, 970): layout centred, the level at full width.
 - [x] Render-only interpolation from recorded draw calls; replay at alpha 1 verified at 352 and 740.
 - [x] Keyboard and XInput gamepad (jump with a direction uses the diagonal jumps); PC OPTIONS in the game's Options menu.
-- [x] MIDI music and sound through the system synthesizer; RMS saves; launcher with original generated artwork; data-free CI and package check.
+- [x] Smoother input: stick hysteresis and wider horizontal sector; optional input buffer for held jump/attack presses (scripted checks, no playtest yet).
+- [x] MIDI music and sound through the system synthesizer; RMS saves; launcher with the Remastered poster art (tools/make_art.py); data-free CI and package check.
 
 ## Remaining
 

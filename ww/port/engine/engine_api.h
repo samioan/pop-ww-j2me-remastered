@@ -26,6 +26,7 @@ struct Options {
     int screenWidth = kBaseWidth; // logical width; height is always kBaseHeight
     bool interpolation = false; // record draw calls so renderInterpolated can present between ticks
     bool optionsMenu = false;   // add the OPTIONS entry to the game's menus (set before start)
+    bool inputBuffer = false;   // PC input buffer (PortConfig.inputTick): changes play, so off for the checker
 };
 
 void configure(const Options& options);
@@ -44,7 +45,7 @@ void shutdown();               // MIDlet.destroyApp: flush the save record
 int gameState();
 int levelIndex();
 bool inGameplay();
-// 0 = menus/prompts, 1 = free gameplay.
+// 0 = menus, 1 = free gameplay, 2 = the softkey prompt over play after a death (TRY AGAIN / MAIN MENU).
 int inputContext();
 std::uint64_t stateHash();
 std::string describeState();

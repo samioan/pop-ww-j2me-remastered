@@ -23,6 +23,16 @@ PORT_PATCHES: list[tuple[str, str, str, int]] = [
      "            a_Graphics = var1;\n            DirectUtils.getDirectGraphics(var1);\n            b(0, 0, 352, 416);\n",
      "            a_Graphics = var1;\n            DirectUtils.getDirectGraphics(var1);\n            PortConfig.beginFrame(var1);\n            b(0, 0, 352, 416);\n", 1),
 
+    # end of the frame: the side strips are cleared unless the level drawn on them still stands
+    ("Game.java", "            bv = 0;\n            a_Graphics = null;\n", "            bv = 0;\n            PortConfig.endFrame(var1);\n            a_Graphics = null;\n", 1),
+    # the one-tick blackout at the start of a level covers the screen, not only the 352 centre
+    ("Game.java", "               i_z = false;\n               a_Graphics.setColor(0);\n               a_Graphics.fillRect(0, 0, 352, 416);\n",
+     "               i_z = false;\n               a_Graphics.setColor(0);\n               PortConfig.fillScreen(a_Graphics);\n", 1),
+
+    # ------------------------------------------------------------------ PC input buffer (PortConfig.inputTick)
+    # a jump or attack press still held is offered again once the prince can act on it
+    ("Game.java", "         bt = ~bs & bu;\n         bs = bu;\n", "         bt = ~bs & bu;\n         bs = bu;\n         PortConfig.inputTick();\n", 1),
+
     # ------------------------------------------------------------------ camera
     ("Game.java", "      int var0 = -(av * 20 - 352 << 8) * 4 / 5;\n", f"      int var0 = -(av * 20 - {V} << 8) * 4 / 5;\n", 1),
     ("Game.java", "      if (o_z) {\n         a_c.a_i = aR;\n", f"      if (o_z) {{\n         a_c.a_i = aR + {L};\n", 1),
@@ -40,7 +50,7 @@ PORT_PATCHES: list[tuple[str, str, str, int]] = [
     ("Game.java", "         if (!h_z && (A == 4 || A == 7)) {\n            aq();\n         }\n      } catch (Exception var9) {\n      }\n   }\n",
      "         if (!h_z && (A == 4 || A == 7)) {\n            aq();\n         }\n      } catch (Exception var9) {\n      }\n\n"
      "      PortConfig.endWorld(a_Graphics);\n   }\n", 1),
-    ("Game.java", "         b(0, var3, 352, var5);\n", f"         b(0, var3, {V}, var5);\n", 1),
+    ("Game.java", "         b(0, var3, 352, var5);\n", f"         b(0, var3, {V}, var5);\n         PortConfig.worldClip();\n", 1),
     ("Actor.java", "      var1[0] += b_c.a_i - 71936;\n", "      var1[0] += b_c.a_i - PortConfig.span();\n", 1),
     ("Actor.java", "if (Math.abs(c_c.a_i - this.a_i) < 71936 && ", "if (Math.abs(c_c.a_i - this.a_i) < PortConfig.span() && ", 1),
 
@@ -92,6 +102,28 @@ PORT_PATCHES: list[tuple[str, str, str, int]] = [
      "         a_Graphics.fillRect(PortConfig.left(), 387 - var1, PortConfig.screenWidth, var1 + 29);\n         a_Graphics.setColor(-3407872);\n"
      "         a_Graphics.drawLine(PortConfig.left(), 387 - var1, PortConfig.left() + PortConfig.screenWidth, 387 - var1);\n"
      "         a_Graphics.setColor(-8978432);\n         a_Graphics.fillRect(PortConfig.left(), 388 - var1, PortConfig.screenWidth, 2);\n", 1),
+
+    # ------------------------------------------------------------------ pause menu over the full-width level
+    # The pause menu (and a message over it) draws the level once, hatches it and then redraws only its
+    # box; the level stays on the side strips (PortConfig.keepSides) and the hatching covers them too.
+    ("Game.java",
+     "            b(0, 0, 352, 416);\n            a_Graphics.setColor(0);\n\n            for (int var0 = -416; var0 < 352; var0 += 2) {\n",
+     "            b(PortConfig.coverLeft(), 0, PortConfig.coverRight() - PortConfig.coverLeft(), 416);\n            a_Graphics.setColor(0);\n\n"
+     "            for (int var0 = PortConfig.coverLeft() - 416; var0 < PortConfig.coverRight(); var0 += 2) {\n", 1),
+    ("Game.java",
+     "            a_Aa[2].a(a_Graphics, 3, 176, 208, 0, 0, 0);\n            a(a_Graphics, g_Ai[g_Ai.length - 2], g_Ai[g_Ai.length - 1]);\n            f_i = 0;\n",
+     "            b(0, 0, 352, 416);\n            a_Aa[2].a(a_Graphics, 3, 176, 208, 0, 0, 0);\n"
+     "            a(a_Graphics, g_Ai[g_Ai.length - 2], g_Ai[g_Ai.length - 1]);\n            f_i = 0;\n", 1),
+    ("Game.java",
+     "      if ((f_i & 2) != 0) {\n         f_i &= -3;\n         a_Graphics.setColor(0);\n         a_Graphics.fillRect(0, 0, 352, 416);\n      }\n\n"
+     "      if (f_j < 0L) {\n         a_Graphics.setColor(11154227);\n\n         for (int var0 = -416; var0 < 352; var0 += 2) {\n"
+     "            a_Graphics.drawLine(var0, 0, var0 + 416, 416);\n         }\n      }\n",
+     "      b(PortConfig.coverLeft(), 0, PortConfig.coverRight() - PortConfig.coverLeft(), 416);\n"
+     "      if ((f_i & 2) != 0) {\n         f_i &= -3;\n         a_Graphics.setColor(0);\n"
+     "         a_Graphics.fillRect(PortConfig.coverLeft(), 0, PortConfig.coverRight() - PortConfig.coverLeft(), 416);\n      }\n\n"
+     "      if (f_j < 0L) {\n         a_Graphics.setColor(11154227);\n\n"
+     "         for (int var0 = PortConfig.coverLeft() - 416; var0 < PortConfig.coverRight(); var0 += 2) {\n"
+     "            a_Graphics.drawLine(var0, 0, var0 + 416, 416);\n         }\n      }\n\n      b(0, 0, 352, 416);\n", 1),
 
     # ------------------------------------------------------------------ PC OPTIONS (tools/port_java/PortMenu.java)
     # menu id 99: its label, its action, and state 40 in Game.paint (where the game's logic runs)

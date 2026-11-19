@@ -17,6 +17,10 @@ final class PortNative {
    static void layerWorld(int originX, int originY) {
    }
 
+   /** The current layer's view is the target's clip from now on (what moving sprites stay inside). */
+   static void layerClip() {
+   }
+
    /** A tile layer with its own scroll rate; id distinguishes far (0), middle (2) and main (1). */
    static void layerTiles(int id, int originX, int originY) {
    }
