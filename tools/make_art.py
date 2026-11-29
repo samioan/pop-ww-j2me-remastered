@@ -9,7 +9,9 @@ skyline are this script's own, and the title is set in a system font.
     python tools/make_art.py            # writes ww/port/launcher/assets/banner.jpg and pop_ww.ico
 
 With --image PATH the banner is that picture instead (scaled and centre-cropped to W x H) and the
-icon is the square --face X,Y,SIZE cut out of it (source pixels). The shipped launcher art is the
+icon is the square --face X,Y,SIZE cut out of it (source pixels), and .github/social-preview.jpg
+(1280x640, the repository's social preview) is the whole picture at full height, its sides filled
+with a blurred, darkened copy of it. The shipped launcher art is the
 "Warrior Within Remastered: Ruined Fortress" poster the project owner supplied:
 
     python tools/make_art.py --image "Warrior Within Remastered_ Ruined Fortress Poster.png" --face 625,250,200
@@ -22,7 +24,7 @@ import struct
 import io
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "ww" / "port" / "launcher" / "assets"
@@ -188,6 +190,18 @@ def ico(style, path, face=None):
     path.write_bytes(bytes(out))
 
 
+def preview(src, w=1280, h=640):
+    """The whole picture at full height, centred, on a blurred and darkened copy that fills the sides."""
+    s = max(w / src.width, h / src.height)
+    back = src.resize((round(src.width * s), round(src.height * s)), Image.LANCZOS)
+    x, y = (back.width - w) // 2, (back.height - h) // 2
+    back = back.crop((x, y, x + w, y + h)).filter(ImageFilter.GaussianBlur(28))
+    back = ImageEnhance.Brightness(back).enhance(0.45)
+    fg = src.resize((round(src.width * h / src.height), h), Image.LANCZOS)
+    back.paste(fg, ((w - fg.width) // 2, 0))
+    return back
+
+
 def main():
     import argparse
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -203,6 +217,9 @@ def main():
             x, y, z = (int(v) for v in args.face.split(","))
             face = src.crop((x, y, x + z, y + z)).convert("RGBA")
         ico(STYLE, ASSETS / "pop_ww.ico", face)
+        (ROOT / ".github").mkdir(exist_ok=True)
+        preview(src).save(ROOT / ".github" / "social-preview.jpg", quality=90, optimize=True)
+        print("wrote", ROOT / ".github" / "social-preview.jpg")
     else:
         banner(STYLE).save(ASSETS / "banner.jpg", quality=90)
         ico(STYLE, ASSETS / "pop_ww.ico")

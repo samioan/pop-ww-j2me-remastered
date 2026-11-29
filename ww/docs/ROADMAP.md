@@ -5,9 +5,11 @@ The current remaining-work list. Update it in place when work lands.
 ## Target and current status
 
 - **Prince of Persia: Warrior Within, the Nokia N90 build (352x416, MIDlet 1.0.5)**, `roms/POPWW_NOKIA_N90_EN_105.jar`, SHA-256 `519999af2e67ee316992345b7360907585edae703ba51a1798a2498590bae413`. Five classes in the default package, 12k lines decompiled; the obfuscator gives many fields of one class the same name (281 members renamed by type automatically).
+- **Version 1.0.0** (CMake project version; releases come from a pushed tag, the first is `v1.0.0`;
+  updates from samioan/pop-ww-j2me-remastered).
 - `pop_ww.exe` plays it natively with widescreen, interpolated frame rates, keyboard/gamepad and a PC
   options screen in the game's own menus. Design and limits: [NATIVE_ENGINE.md](NATIVE_ENGINE.md).
-- The shipped Release engine at the original 352 width matches the original class files field for field over 22,591 fuzzed ticks in ten scenarios (boot, menus, options, the opening cutscene, the first level and the pause menu); state under random input, not pixels.
+- The shipped Release engine at the original 352 width matches the original class files field for field over 13,619 fuzzed ticks in six scenarios (boot, menus, help, the opening cutscene, the first level, the pause menu and a message screen); state under random input, not pixels.
 
 ## Done
 

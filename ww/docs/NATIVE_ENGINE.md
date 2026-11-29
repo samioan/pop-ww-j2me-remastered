@@ -38,7 +38,7 @@ game object held in static fields. The oracle's copies of the original classes h
 `java/lang/System` and `java/lang/Thread` references rewritten to `oracle/OracleSyst` and
 `oracle/OracleThread` (constant pool only): the clock and scheduler the native glue implements.
 
-The shipped Release engine at the original 352 width matches the original class files field for field over 22,591 fuzzed ticks in ten scenarios (boot, menus, options, the opening cutscene, the first level and the pause menu); state under random input, not pixels.
+The shipped Release engine at the original 352 width matches the original class files field for field over 13,619 fuzzed ticks in six scenarios (boot, menus, help, the opening cutscene, the first level, the pause menu and a message screen); state under random input, not pixels.
 
 Limits, stated plainly: it compares state, not pixels; fuzzed input explores the first parts of the
 game well and deeper parts only by chance; no playthrough is recorded and replayed.

@@ -1,4 +1,4 @@
-# Prince of Persia: Warrior Within decompilation and Windows port
+# Prince of Persia: Warrior Within Remastered v1.0.0: decompilation and Windows port
 
 Read README.md and ww/docs/ROADMAP.md first; ww/docs/NATIVE_ENGINE.md documents the translator,
 runtime, game loop, widescreen and interpolation. The supported build is the Nokia N90 build (352x416, MIDlet 1.0.5)

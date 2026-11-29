@@ -1,5 +1,5 @@
-Prince of Persia: Warrior Within - desktop port (unofficial)
-===============================================================
+Prince of Persia: Warrior Within Remastered - unofficial PC port
+=================================================================
 
 This package contains no game data. You need your own copy of Gameloft's
 "Prince of Persia: Warrior Within" for J2ME (a .jar file).
@@ -70,3 +70,5 @@ A settings.ini placed next to bin\pop_ww.exe takes precedence. Run the game with
 
 bin\pop_ww_check.exe is the project's verification tool; it is not needed to
 play.
+
+Problems: https://github.com/samioan/pop-ww-j2me-remastered/issues
