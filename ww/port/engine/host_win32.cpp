@@ -91,8 +91,8 @@ std::wstring userDir() {
 
 // ---------------------------------------------------------------- settings
 
-enum Action { ActUp, ActDown, ActLeft, ActRight, ActJump, ActAttack, ActPower, ActConfirm, ActPause, ActBack, ActSoftLeft, ActCount };
-const char* const kActionNames[ActCount] = {"up", "down", "left", "right", "jump", "attack", "sand_power", "confirm", "pause", "back", "left_softkey"};
+enum Action { ActUp, ActDown, ActLeft, ActRight, ActJump, ActAttack, ActPower, ActConfirm, ActPause, ActBack, ActSoftLeft, ActSheathe, ActCount };
+const char* const kActionNames[ActCount] = {"up", "down", "left", "right", "jump", "attack", "sand_power", "confirm", "pause", "back", "left_softkey", "sheathe"};
 
 struct KeyName { const char* name; int vk; };
 const KeyName kKeyNames[] = {
@@ -147,11 +147,13 @@ void defaultBindings(Settings& s) {
     s.keys[ActPause] = {VK_ESCAPE};
     s.keys[ActBack] = {VK_BACK};
     s.keys[ActSoftLeft] = {VK_TAB};
+    s.keys[ActSheathe] = {'C'};
     s.pad[ActJump] = PadA;
     s.pad[ActAttack] = PadX | PadRT;
     s.pad[ActPower] = PadB | PadLT | PadY;
     s.pad[ActPause] = PadStart;
     s.pad[ActBack] = PadBack;
+    s.pad[ActSheathe] = PadRB;
 }
 
 std::string trim(const std::string& s) {
@@ -433,8 +435,8 @@ namespace {
 
 const int kWidthChoices[] = {0, 352, 554, 666, 740, 970};
 const int kFpsChoices[] = {-1, kNativeFps, 30, 60, 120, 144, 240, 0};
-const char* const kActionLabels[ActCount] = {"UP", "DOWN", "LEFT", "RIGHT", "JUMP", "ATTACK", "SAND POWER", "CONFIRM",
-                                             "PAUSE", "BACK", "LEFT SOFTKEY"};
+const char* const kActionLabels[ActCount] = {"UP", "DOWN", "LEFT", "RIGHT", "JUMP", "ATTACK", "TIME STOP", "CONFIRM",
+                                             "PAUSE", "BACK", "LEFT SOFTKEY", "SHEATHE SWORD"};
 struct Capture { bool active = false; int page = 0; int action = 0; } g_capture;
 void applyLogicalWidth();
 void reconfigure();
@@ -694,7 +696,7 @@ void releaseAll() {
 
 // Desktop action -> phone key, depending on what the game is showing (see popapi::inputContext).
 // The N90 build reads one key at a time: in play the joystick moves, up jumps, 1 and 3 jump up-left
-// and up-right, FIRE (or 5) attacks and 0 uses the sand power; the right softkey pauses. In menus
+// and up-right, FIRE (or 5) attacks, # stops time (the sand power) and 0 sheathes the sword; the right softkey pauses. In menus
 // FIRE or the left softkey selects and the right softkey goes back. The prompt after a death (or
 // when the arena ends) only reads the softkeys: left retries, right goes to the main menu, so
 // Confirm, Jump and Attack send the left one there and Pause/Back the right one.
@@ -705,7 +707,7 @@ int codeFor(Action a) {
         switch (a) {
             case ActJump: case ActAttack: case ActConfirm: case ActSoftLeft: return popapi::KeySoftLeft;
             case ActPause: case ActBack: return popapi::KeySoftRight;
-            case ActPower: return 0;
+            case ActPower: case ActSheathe: return 0;
             default: break;
         }
     }
@@ -720,7 +722,8 @@ int codeFor(Action a) {
             if (heldCode(popapi::KeyRight)) return popapi::Key3;
             return popapi::KeyUp;
         case ActAttack: return popapi::KeyFire;
-        case ActPower: return ctx == 1 ? popapi::Key0 : 0;
+        case ActPower: return ctx == 1 ? popapi::KeyPound : 0;
+        case ActSheathe: return ctx == 1 ? popapi::Key0 : 0;
         case ActConfirm: return popapi::KeyFire;
         case ActPause: return popapi::KeySoftRight;
         case ActBack: return popapi::KeySoftRight;
@@ -976,8 +979,8 @@ std::string describeFps() {
 void helpOverlay() {
     overlay("Settings are in the game: PC OPTIONS in the main menu and the pause menu (display, audio, keyboard, gamepad).\n"
             "Move: arrows / WASD   Jump: Space or Up (with a direction: jump that way)   Attack: J / E / Z / Ctrl\n"
-            "Sand power: K / X / Q   Select: Enter   Pause / back: Esc or Backspace   Phone keypad: 0-9\n"
-            "Gamepad: A jump, X / RT attack, B / Y / LT sand power, Start pause, Back back\n"
+            "Time stop (sand power): K / X / Q   Sheathe sword: C   Select: Enter   Pause / back: Esc or Backspace   Phone keypad: 0-9\n"
+            "Gamepad: A jump, X / RT attack, B / Y / LT time stop, RB sheathe, Start pause, Back back\n"
             "Shortcuts: F1 help  F8 width  F9 frame rate  F10 smooth motion  F11 fullscreen  F6 mute  F3 fps");
     g_overlayUntil = now() + 8.0;
 }

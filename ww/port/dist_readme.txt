@@ -47,7 +47,8 @@ Move               arrows or A / D           d-pad or left stick
 Jump               Space or Up (W)           A
   (with a direction held: a diagonal jump)
 Attack             J, E, Z or Ctrl           X or RT
-Sand power         K, X or Q                 B, Y or LT
+Time stop (#)      K, X or Q                 B, Y or LT
+Sheathe sword (0)  C                         RB
 Select (menus)     Enter                     A
 Pause / back       Esc or Backspace          Start / Back
 After a death      Enter, Space or Attack: TRY AGAIN; Esc: MAIN MENU

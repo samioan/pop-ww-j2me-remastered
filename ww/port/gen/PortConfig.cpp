@@ -13,6 +13,9 @@ void PortConfig::clinit() {
    PortConfig::bufferAge = jnewarray<Arr<jint>>(2);
    PortConfig::bufferBit = jnewarray<Arr<jint>>(2);
    PortConfig::bufferSeen = jnewarray<Arr<jboolean>>(2);
+   PortConfig::uiSides = -1;
+   PortConfig::TOP_RAIL = Arr<jint>::of({(jint)(2236928), (jint)(1118464), (jint)(4469521), (jint)(8939042), (jint)(5587985), (jint)(4469521), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(1118464), (jint)(2236928), (jint)(8939042), (jint)(5587985), (jint)(4469521), (jint)(4469521), (jint)(2236928), (jint)(2236928), (jint)(0), (jint)(4469521)});
+   PortConfig::BOTTOM_RAIL = Arr<jint>::of({(jint)(0), (jint)(1118464), (jint)(4469521), (jint)(8939042), (jint)(5587985), (jint)(4469521), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(2236928), (jint)(1118464), (jint)(4469521), (jint)(8939042), (jint)(5587985), (jint)(4469521), (jint)(1118464)});
 }
 
 PortConfig::PortConfig() {
@@ -21,6 +24,18 @@ PortConfig::PortConfig() {
 void PortConfig::desktopMenus() {
    (PortConfig::desktop = true);
    ((Game::a_AAi)[3] = Arr<jint>::of({(jint)(3), (jint)(12), (jint)(16), (jint)(99), (jint)(32), (jint)(31)}));
+}
+
+jint PortConfig::highscoresBack() {
+   return (PortConfig::desktop ? 98304 : 32768);
+}
+
+jint PortConfig::arenaMenuKey() {
+   return (PortConfig::desktop ? 65536 : 32768);
+}
+
+jint PortConfig::arenaRestartKey() {
+   return (PortConfig::desktop ? 32768 : 65536);
 }
 
 jboolean PortConfig::wide() {
@@ -123,6 +138,7 @@ void PortConfig::inputTick() {
 void PortConfig::beginFrame(Ref<Graphics> g) {
    jint u = PortConfig::ui();
    (PortConfig::worldDrawn = false);
+   (PortConfig::frameState = Game::a_i);
    if (((u > 0))) {
       (g)->translate(u, 0);
       (g)->setClip(jneg32(u), 0, PortConfig::screenWidth, 416);
@@ -135,12 +151,26 @@ void PortConfig::beginFrame(Ref<Graphics> g) {
 }
 
 void PortConfig::endFrame(Ref<Graphics> g) {
+   Ref<Graphics> b = Game::b_Graphics;
+   if ((((b != nullptr) && ((((b)->getTranslateX() != 0) || ((b)->getTranslateY() != 0)))))) {
+      ([&]{ auto _t0 = b; auto _t1 = jneg32((b)->getTranslateX()); auto _t2 = jneg32((b)->getTranslateY()); return _t0->translate(_t1, _t2); }());
+   }
    jint u = PortConfig::ui();
-   if ((((u <= 0) || PortConfig::worldDrawn))) {
+   if (((u <= 0))) {
+      return;
+   }
+   if ((PortConfig::worldDrawn)) {
+      (PortConfig::uiSides = -1);
       return;
    }
    jint s = Game::a_i;
    if (((PortConfig::worldOnSides && (((((s == 16) || (s == 17)) || (s == 20)) || (s == 21)))))) {
+      return;
+   }
+   if (((s != PortConfig::frameState))) {
+      return;
+   }
+   if (((PortConfig::uiSides == s))) {
       return;
    }
    (g)->setClip(jneg32(u), 0, PortConfig::screenWidth, 416);
@@ -148,6 +178,7 @@ void PortConfig::endFrame(Ref<Graphics> g) {
    (g)->fillRect(jneg32(u), 0, u, 416);
    (g)->fillRect(352, 0, jsub32(jsub32(PortConfig::screenWidth, 352), u), 416);
    (PortConfig::worldOnSides = false);
+   (PortConfig::uiSides = -1);
 }
 
 void PortConfig::fillScreen(Ref<Graphics> g) {
@@ -174,6 +205,7 @@ void PortConfig::beginWorld(Ref<Graphics> g) {
    }
    (PortConfig::worldOnSides = PortConfig::wide());
    (PortConfig::worldDrawn = true);
+   (PortConfig::bufferShifted = false);
 }
 
 void PortConfig::worldClip() {
@@ -194,11 +226,141 @@ jint PortConfig::left() {
 }
 
 jint PortConfig::coverLeft() {
-   return (PortConfig::worldOnSides ? jneg32((((jadd32(PortConfig::ui(), 1)) & -2))) : 0);
+   return ((PortConfig::worldOnSides || (PortConfig::uiSides >= 0)) ? jneg32((((jadd32(PortConfig::ui(), 1)) & -2))) : 0);
 }
 
 jint PortConfig::coverRight() {
-   return (PortConfig::worldOnSides ? ([&]{ auto _t0 = PortConfig::screenWidth; auto _t1 = PortConfig::ui(); return jsub32(_t0, _t1); }()) : 352);
+   return ((PortConfig::worldOnSides || (PortConfig::uiSides >= 0)) ? ([&]{ auto _t0 = PortConfig::screenWidth; auto _t1 = PortConfig::ui(); return jsub32(_t0, _t1); }()) : 352);
+}
+
+jint PortConfig::right() {
+   return ([&]{ auto _t0 = PortConfig::screenWidth; auto _t1 = PortConfig::ui(); return jsub32(_t0, _t1); }());
+}
+
+jint PortConfig::lx(Ref<Graphics> g) {
+   if ((((!PortConfig::wide()) || ((g == Game::b_Graphics) && ((g)->getTranslateX() == 0))))) {
+      return 0;
+   }
+   return jneg32(PortConfig::ui());
+}
+
+jint PortConfig::rx(Ref<Graphics> g) {
+   return ((PortConfig::lx(g) == 0) ? 352 : PortConfig::right());
+}
+
+jint PortConfig::half(Ref<Graphics> g) {
+   return ((([&]{ auto _t0 = PortConfig::rx(g); auto _t1 = PortConfig::lx(g); return jsub32(_t0, _t1); }())) / 2);
+}
+
+void PortConfig::openSides(Ref<Graphics> g) {
+   if (((PortConfig::opened || (PortConfig::lx(g) == 0)))) {
+      return;
+   }
+   (PortConfig::opened = true);
+   (PortConfig::clipX = (g)->getClipX());
+   (PortConfig::clipY = (g)->getClipY());
+   (PortConfig::clipW = (g)->getClipWidth());
+   (PortConfig::clipH = (g)->getClipHeight());
+   ([&]{ auto _t2 = g; auto _t3 = PortConfig::lx(g); auto _t4 = 0; auto _t5 = ([&]{ auto _t0 = PortConfig::rx(g); auto _t1 = PortConfig::lx(g); return jsub32(_t0, _t1); }()); auto _t6 = 416; return _t2->setClip(_t3, _t4, _t5, _t6); }());
+   if ((((g != Game::b_Graphics) && (!PortConfig::worldDrawn)))) {
+      (PortConfig::uiSides = Game::a_i);
+      (PortConfig::worldOnSides = false);
+   }
+}
+
+void PortConfig::closeSides(Ref<Graphics> g) {
+   if ((PortConfig::opened)) {
+      (PortConfig::opened = false);
+      (g)->setClip(PortConfig::clipX, PortConfig::clipY, PortConfig::clipW, PortConfig::clipH);
+   }
+}
+
+void PortConfig::fillWide(Ref<Graphics> g, jint y, jint h) {
+   PortConfig::openSides(g);
+   ([&]{ auto _t2 = g; auto _t3 = PortConfig::lx(g); auto _t4 = y; auto _t5 = ([&]{ auto _t0 = PortConfig::rx(g); auto _t1 = PortConfig::lx(g); return jsub32(_t0, _t1); }()); auto _t6 = h; return _t2->fillRect(_t3, _t4, _t5, _t6); }());
+   PortConfig::closeSides(g);
+}
+
+void PortConfig::lineWide(Ref<Graphics> g, jint y) {
+   PortConfig::openSides(g);
+   ([&]{ auto _t0 = g; auto _t1 = PortConfig::lx(g); auto _t2 = y; auto _t3 = PortConfig::rx(g); auto _t4 = y; return _t0->drawLine(_t1, _t2, _t3, _t4); }());
+   PortConfig::closeSides(g);
+}
+
+void PortConfig::corner(Ref<Graphics> g, jboolean rightSide) {
+   PortConfig::openSides(g);
+   ([&]{ auto _t0 = (Game::a_Aa)[2]; auto _t1 = g; auto _t2 = 2; auto _t3 = (rightSide ? PortConfig::rx(g) : PortConfig::lx(g)); auto _t4 = 0; auto _t5 = (rightSide ? 1 : 0); auto _t6 = 0; auto _t7 = 0; return _t0->m_a_GraphicsIIIIII(_t1, _t2, _t3, _t4, _t5, _t6, _t7); }());
+   PortConfig::closeSides(g);
+}
+
+void PortConfig::shiftBuffer() {
+   Ref<Graphics> b = Game::b_Graphics;
+   if ((((!PortConfig::wide()) || (b == nullptr)))) {
+      return;
+   }
+   ([&]{ auto _t2 = b; auto _t3 = ([&]{ auto _t0 = PortConfig::ui(); auto _t1 = (b)->getTranslateX(); return jsub32(_t0, _t1); }()); auto _t4 = jneg32((b)->getTranslateY()); return _t2->translate(_t3, _t4); }());
+   (PortConfig::bufferShifted = true);
+}
+
+void PortConfig::uiBuffer(jint color) {
+   Ref<Graphics> b = Game::b_Graphics;
+   PortConfig::shiftBuffer();
+   ([&]{ auto _t2 = b; auto _t3 = PortConfig::lx(b); auto _t4 = 0; auto _t5 = ([&]{ auto _t0 = PortConfig::rx(b); auto _t1 = PortConfig::lx(b); return jsub32(_t0, _t1); }()); auto _t6 = 416; return _t2->setClip(_t3, _t4, _t5, _t6); }());
+   (b)->setColor(color);
+   ([&]{ auto _t9 = b; auto _t10 = PortConfig::lx(b); auto _t11 = 0; auto _t12 = ([&]{ auto _t7 = PortConfig::rx(b); auto _t8 = PortConfig::lx(b); return jsub32(_t7, _t8); }()); auto _t13 = 416; return _t9->fillRect(_t10, _t11, _t12, _t13); }());
+}
+
+void PortConfig::blit(Ref<Graphics> g) {
+   if ((((!PortConfig::bufferShifted) || (!PortConfig::wide())))) {
+      (g)->drawImage(Game::a_Image, 0, 0, 20);
+      return;
+   }
+   PortConfig::openSides(g);
+   ([&]{ auto _t0 = g; auto _t1 = Game::a_Image; auto _t2 = PortConfig::lx(g); auto _t3 = 0; auto _t4 = 20; return _t0->drawImage(_t1, _t2, _t3, _t4); }());
+   PortConfig::closeSides(g);
+}
+
+jint PortConfig::wallFrom(Ref<Graphics> g) {
+   jint x = PortConfig::lx(g);
+   return ((x >= 0) ? 0 : jneg32((((jadd32(jneg32(x), 19)) / 20))));
+}
+
+jint PortConfig::wallTo(Ref<Graphics> g) {
+   return ((PortConfig::lx(g) == 0) ? Game::av : ((jadd32(PortConfig::rx(g), 19)) / 20));
+}
+
+jint PortConfig::wallColumn(jint c) {
+   jint av = Game::av;
+   return jrem32((jadd32(jrem32(c, av), av)), av);
+}
+
+void PortConfig::hudSides(Ref<Graphics> g) {
+   jint u = PortConfig::ui();
+   if ((((!PortConfig::wide()) || (u <= 0)))) {
+      return;
+   }
+   jint cx = (g)->getClipX();
+   jint cy = (g)->getClipY();
+   jint cw = (g)->getClipWidth();
+   jint ch = (g)->getClipHeight();
+   (g)->setClip(jneg32(u), 0, PortConfig::screenWidth, 416);
+   PortConfig::rail(g, PortConfig::TOP_RAIL, 0);
+   if (((Game::an < 0))) {
+      PortConfig::rail(g, PortConfig::BOTTOM_RAIL, 387);
+   }
+   (g)->setClip(cx, cy, cw, ch);
+}
+
+void PortConfig::rail(Ref<Graphics> g, Arr<jint> colors, jint y) {
+   jint u = PortConfig::ui();
+   {
+      jint n = 0;
+      for (; (n < (colors).length()); (n++)) {
+         (g)->setColor((colors)[n]);
+         (g)->drawLine(jneg32(u), jadd32(y, n), -1, jadd32(y, n));
+         (g)->drawLine(352, jadd32(y, n), jsub32(PortConfig::right(), 1), jadd32(y, n));
+      }
+   }
 }
 
 void PortConfig::portDumpStatics(StateSink& sink) {
@@ -216,6 +378,16 @@ void PortConfig::portDumpStatics(StateSink& sink) {
    sink.put("bufferBit", PortConfig::bufferBit);
    sink.put("bufferSeen", PortConfig::bufferSeen);
    sink.put("worldDrawn", PortConfig::worldDrawn);
+   sink.put("uiSides", PortConfig::uiSides);
+   sink.put("frameState", PortConfig::frameState);
+   sink.put("bufferShifted", PortConfig::bufferShifted);
+   sink.put("clipX", PortConfig::clipX);
+   sink.put("clipY", PortConfig::clipY);
+   sink.put("clipW", PortConfig::clipW);
+   sink.put("clipH", PortConfig::clipH);
+   sink.put("opened", PortConfig::opened);
+   sink.put("TOP_RAIL", PortConfig::TOP_RAIL);
+   sink.put("BOTTOM_RAIL", PortConfig::BOTTOM_RAIL);
 }
 
 void PortConfig::portDumpFields(StateSink& sink) {

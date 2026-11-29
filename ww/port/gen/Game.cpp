@@ -578,6 +578,7 @@ void Game::w() {
    (Actor::c_c = Game::b_c);
    Game::m_ad_V();
    this->m_f_V();
+   PortConfig::shiftBuffer();
    Game::m_a_Graphics(Game::b_Graphics);
    this->m_f_V();
    (Game::j_i = -1);
@@ -841,7 +842,7 @@ void Game::m_B_V() {
    if (((((Game::f_i & 1)) != 0))) {
       Game::m_b_IIII(0, 0, 352, 416);
       (Game::a_Graphics)->setColor(0);
-      (Game::a_Graphics)->fillRect(0, 0, 352, 416);
+      PortConfig::fillScreen(Game::a_Graphics);
       if (((Game::a_Aa != nullptr))) {
          if ((((Game::a_Aa)[0] != nullptr))) {
             (((Game::a_Aa)[0])->c_i = 1);
@@ -850,8 +851,8 @@ void Game::m_B_V() {
          }
          if ((((Game::a_Aa)[2] != nullptr))) {
             ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::a_Graphics, 0, 176, 0, 0, 0, 0);
-            ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::a_Graphics, 2, 0, 0, 0, 0, 0);
-            ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::a_Graphics, 2, 352, 0, 1, 0, 0);
+            PortConfig::corner(Game::a_Graphics, false);
+            PortConfig::corner(Game::a_Graphics, true);
             ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::a_Graphics, 1, 176, 416, 0, 0, 0);
          }
       }
@@ -888,11 +889,11 @@ void Game::m_C_V() {
    if (((Game::f_i != 0))) {
       (Game::f_i = 0);
       (Game::a_Graphics)->setColor(0);
-      (Game::a_Graphics)->fillRect(0, 0, 352, 416);
+      PortConfig::fillScreen(Game::a_Graphics);
       ((Game::a_Aa)[0])->m_a_GraphicsIIIIII(Game::a_Graphics, 0, 176, 188, 0, 0, 0);
       ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::a_Graphics, 0, 176, 0, 0, 0, 0);
-      ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::a_Graphics, 2, 0, 0, 0, 0, 0);
-      ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::a_Graphics, 2, 352, 0, 1, 0, 0);
+      PortConfig::corner(Game::a_Graphics, false);
+      PortConfig::corner(Game::a_Graphics, true);
       ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::a_Graphics, 1, 176, 416, 0, 0, 0);
    }
    ((Game::c_a)->c_i = 0);
@@ -907,14 +908,16 @@ void Game::m_C_V() {
 }
 
 void Game::m_a_GraphicsII(Ref<Graphics> var0, jint var1, jint var2) {
+   PortConfig::openSides(var0);
    if (((var1 != 38))) {
       ((Game::c_a)->c_i = 0);
-      ([&]{ auto _t0 = Game::c_a; auto _t1 = var0; auto _t2 = Game::m_a_String_II(0, var1); auto _t3 = 2; auto _t4 = 415; auto _t5 = 36; return _t0->m_a_GraphicsStringIII(_t1, _t2, _t3, _t4, _t5); }());
+      ([&]{ auto _t0 = Game::c_a; auto _t1 = var0; auto _t2 = Game::m_a_String_II(0, var1); auto _t3 = jadd32(PortConfig::lx(var0), 2); auto _t4 = 415; auto _t5 = 36; return _t0->m_a_GraphicsStringIII(_t1, _t2, _t3, _t4, _t5); }());
    }
    if (((var2 != 38))) {
       ((Game::c_a)->c_i = 0);
-      ([&]{ auto _t6 = Game::c_a; auto _t7 = var0; auto _t8 = Game::m_a_String_II(0, var2); auto _t9 = 350; auto _t10 = 415; auto _t11 = 40; return _t6->m_a_GraphicsStringIII(_t7, _t8, _t9, _t10, _t11); }());
+      ([&]{ auto _t6 = Game::c_a; auto _t7 = var0; auto _t8 = Game::m_a_String_II(0, var2); auto _t9 = jsub32(PortConfig::rx(var0), 2); auto _t10 = 415; auto _t11 = 40; return _t6->m_a_GraphicsStringIII(_t7, _t8, _t9, _t10, _t11); }());
    }
+   PortConfig::closeSides(var0);
 }
 
 void Game::m_g_V() {
@@ -995,15 +998,17 @@ Ref<String> Game::m_a_String_I(jint var0) {
 }
 
 void Game::m_a_GraphicsI(Ref<Graphics> var0, jint var1) {
+   PortConfig::openSides(var0);
    {
       jint var2 = 0;
       for (; (var2 < 16); (var2++)) {
          jint var3 = jadd32(15, (jshl32((jint)(var2), (jint)(4))));
          (var0)->setColor(var3, var3, var3);
-         jint var4 = jsub32(176, (jshr32((jint)(jmul32(var2, 176)), (jint)(4))));
+         jint var4 = ([&]{ auto _t0 = PortConfig::half(var0); auto _t1 = (jshr32((jint)(jmul32(var2, PortConfig::half(var0))), (jint)(4))); return jsub32(_t0, _t1); }());
          (var0)->drawLine(jsub32(176, var4), var1, jsub32(jadd32(176, var4), 1), var1);
       }
    }
+   PortConfig::closeSides(var0);
 }
 
 void Game::m_b_GraphicsI(Ref<Graphics> var0, jint var1) {
@@ -1321,7 +1326,7 @@ void Game::m_E_V() {
 }
 
 void Game::m_a_Graphics(Ref<Graphics> var0) {
-   Game::m_a_GraphicsIIII(var0, 0, 0, 352, 416);
+   ([&]{ auto _t2 = var0; auto _t3 = PortConfig::lx(var0); auto _t4 = 0; auto _t5 = ([&]{ auto _t0 = PortConfig::rx(var0); auto _t1 = PortConfig::lx(var0); return jsub32(_t0, _t1); }()); auto _t6 = 416; return Game::m_a_GraphicsIIII(_t2, _t3, _t4, _t5, _t6); }());
    if (((Game::az != 11))) {
       Game::m_ad_V();
       Game::m_m_I(11);
@@ -1333,19 +1338,18 @@ void Game::m_a_Graphics(Ref<Graphics> var0) {
             jint var2 = jmul32(var1, Game::av);
             jint var3 = jmul32(var1, 20);
             {
-               jint var4 = 0;
-               for (; (var4 < Game::av); (var4++)) {
+               jint var4 = PortConfig::wallFrom(var0);
+               for (; (var4 < PortConfig::wallTo(var0)); (var4++)) {
                   jint var5 = jmul32(var4, 20);
-                  Game::m_b_GraphicsIII(var0, var2, var5, var3);
-                  (var2++);
+                  Game::m_b_GraphicsIII(var0, jadd32(var2, PortConfig::wallColumn(var4)), var5, var3);
                }
             }
          }
       }
    }
    (var0)->setColor(0);
-   (var0)->fillRect(0, 0, 352, 70);
-   (var0)->fillRect(0, 386, 352, 30);
+   PortConfig::fillWide(var0, 0, 70);
+   PortConfig::fillWide(var0, 386, 30);
    if ((((Game::a_Aa != nullptr) && ((Game::a_Aa)[0] != nullptr)))) {
       ((Game::a_Aa)[0])->m_a_GraphicsIIIIII(var0, 0, 176, 4, 0, 0, 0);
    }
@@ -1355,13 +1359,14 @@ void Game::m_F_V() {
    (Game::c_i++);
    if (((Game::c_i == 1))) {
       System::gc();
+      PortConfig::shiftBuffer();
       Game::m_a_Graphics(Game::b_Graphics);
       Game::m_b_GraphicsI(Game::b_Graphics, 210);
       Game::m_c_IIII(0, 0, 352, 416);
       Game::m_a_GraphicsII(Game::b_Graphics, (Game::g_Ai)[jsub32((Game::g_Ai).length(), 2)], (Game::g_Ai)[jsub32((Game::g_Ai).length(), 1)]);
    }
    Game::m_b_IIII(0, 0, 352, 416);
-   (Game::a_Graphics)->drawImage(Game::a_Image, 0, 0, 20);
+   PortConfig::blit(Game::a_Graphics);
    Game::m_c_GraphicsI(Game::a_Graphics, 210);
    Game::m_D_V();
 }
@@ -1389,21 +1394,19 @@ void Game::m_G_V() {
 
 void Game::m_H_V() {
    (Game::c_i++);
-   if (((((Game::bt & 32768)) != 0))) {
+   if ((((([&]{ auto _t0 = Game::bt; auto _t1 = PortConfig::highscoresBack(); return (_t0 & _t1); }())) != 0))) {
       Game::m_a_v_I(-2);
       Game::m_h_V();
       (Game::f_i = -1);
    } else {
       if (((Game::c_i == 1))) {
-         Game::m_c_IIII(0, 0, 352, 416);
-         (Game::b_Graphics)->setColor(-16777216);
-         (Game::b_Graphics)->fillRect(0, 0, 352, 416);
+         PortConfig::uiBuffer(-16777216);
          ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 0, 176, 0, 0, 0, 0);
-         ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 0, 0, 0, 0, 0);
-         ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 352, 0, 1, 0, 0);
+         PortConfig::corner(Game::b_Graphics, false);
+         PortConfig::corner(Game::b_Graphics, true);
          Game::m_a_GraphicsI(Game::b_Graphics, 90);
          ((Game::c_a)->c_i = 1);
-         ([&]{ auto _t0 = Game::c_a; auto _t1 = Game::b_Graphics; auto _t2 = Game::m_a_String_II(0, 4); auto _t3 = 176; auto _t4 = 52; auto _t5 = 17; return _t0->m_a_GraphicsStringIII(_t1, _t2, _t3, _t4, _t5); }());
+         ([&]{ auto _t2 = Game::c_a; auto _t3 = Game::b_Graphics; auto _t4 = Game::m_a_String_II(0, 4); auto _t5 = 176; auto _t6 = 52; auto _t7 = 17; return _t2->m_a_GraphicsStringIII(_t3, _t4, _t5, _t6, _t7); }());
          ((Game::c_a)->c_i = 0);
          {
             jint var0 = 0;
@@ -1420,14 +1423,14 @@ void Game::m_H_V() {
                } else {
                   (var1 = 109);
                }
-               ([&]{ auto _t6 = Game::c_a; auto _t7 = Game::b_Graphics; auto _t8 = Game::m_a_String_II(1, var1); auto _t9 = 280; auto _t10 = jadd32(100, jmul32(var0, 24)); auto _t11 = 17; return _t6->m_a_GraphicsStringIII(_t7, _t8, _t9, _t10, _t11); }());
+               ([&]{ auto _t8 = Game::c_a; auto _t9 = Game::b_Graphics; auto _t10 = Game::m_a_String_II(1, var1); auto _t11 = 280; auto _t12 = jadd32(100, jmul32(var0, 24)); auto _t13 = 17; return _t8->m_a_GraphicsStringIII(_t9, _t10, _t11, _t12, _t13); }());
             }
          }
          Game::m_a_GraphicsI(Game::b_Graphics, 350);
-         ([&]{ auto _t14 = Game::c_a; auto _t15 = Game::b_Graphics; auto _t16 = ([&]{ auto _t12 = jstr(Game::m_a_String_II(1, 55)); auto _t13 = jstr(Game::S); return jcat(_t12, _t13); }()); auto _t17 = 176; auto _t18 = 370; auto _t19 = 17; return _t14->m_a_GraphicsStringIII(_t15, _t16, _t17, _t18, _t19); }());
+         ([&]{ auto _t16 = Game::c_a; auto _t17 = Game::b_Graphics; auto _t18 = ([&]{ auto _t14 = jstr(Game::m_a_String_II(1, 55)); auto _t15 = jstr(Game::S); return jcat(_t14, _t15); }()); auto _t19 = 176; auto _t20 = 370; auto _t21 = 17; return _t16->m_a_GraphicsStringIII(_t17, _t18, _t19, _t20, _t21); }());
          Game::m_a_GraphicsII(Game::b_Graphics, 38, 31);
       }
-      (Game::a_Graphics)->drawImage(Game::a_Image, 0, 0, 20);
+      PortConfig::blit(Game::a_Graphics);
    }
 }
 
@@ -1514,9 +1517,7 @@ void Game::m_I_V() {
    }
    if (((Game::c_i == 1))) {
       (Game::t_z = true);
-      Game::m_c_IIII(0, 0, 352, 416);
-      (Game::b_Graphics)->setColor(-16777216);
-      (Game::b_Graphics)->fillRect(0, 0, 352, 416);
+      PortConfig::uiBuffer(-16777216);
       if (((Game::az == 11))) {
          {
             jint var0 = 4;
@@ -1524,27 +1525,26 @@ void Game::m_I_V() {
                jint var1 = jmul32(var0, Game::av);
                jint var2 = jmul32(var0, 20);
                {
-                  jint var3 = 0;
-                  for (; (var3 < Game::av); (var3++)) {
+                  jint var3 = PortConfig::wallFrom(Game::b_Graphics);
+                  for (; (var3 < PortConfig::wallTo(Game::b_Graphics)); (var3++)) {
                      jint var4 = jmul32(var3, 20);
-                     Game::m_b_GraphicsIII(Game::b_Graphics, var1, var4, var2);
-                     (var1++);
+                     ([&]{ auto _t0 = Game::b_Graphics; auto _t1 = jadd32(var1, PortConfig::wallColumn(var3)); auto _t2 = var4; auto _t3 = var2; return Game::m_b_GraphicsIII(_t0, _t1, _t2, _t3); }());
                   }
                }
             }
          }
       }
       (Game::b_Graphics)->setColor(0);
-      (Game::b_Graphics)->fillRect(0, 386, 352, 30);
+      PortConfig::fillWide(Game::b_Graphics, 386, 30);
       ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 0, 176, 0, 0, 0, 0);
-      ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 0, 0, 0, 0, 0);
-      ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 352, 0, 1, 0, 0);
+      PortConfig::corner(Game::b_Graphics, false);
+      PortConfig::corner(Game::b_Graphics, true);
       Game::m_a_GraphicsI(Game::b_Graphics, 74);
       Game::m_a_GraphicsI(Game::b_Graphics, 388);
       if ((((Game::t_i >= 0) && (Game::t_i < 7)))) {
          (Game::c_a)->m_a_v_I(1);
          ((Game::c_a)->c_i = 0);
-         ([&]{ auto _t0 = Game::c_a; auto _t1 = Game::b_Graphics; auto _t2 = Game::m_a_String_II(1, jadd32(80, Game::t_i)); auto _t3 = 176; auto _t4 = 40; auto _t5 = 3; return _t0->m_b_GraphicsStringIII(_t1, _t2, _t3, _t4, _t5); }());
+         ([&]{ auto _t4 = Game::c_a; auto _t5 = Game::b_Graphics; auto _t6 = Game::m_a_String_II(1, jadd32(80, Game::t_i)); auto _t7 = 176; auto _t8 = 40; auto _t9 = 3; return _t4->m_b_GraphicsStringIII(_t5, _t6, _t7, _t8, _t9); }());
          (Game::c_a)->m_a_v_V();
       } else if ((((Game::t_i >= 7) && (Game::t_i <= 15)))) {
          jshort var5 = 0;
@@ -1583,22 +1583,22 @@ void Game::m_I_V() {
          } else {
             ((Game::c_a)->c_i = 0);
             ((Game::c_a)->c_i = 0);
-            ([&]{ auto _t6 = Game::c_a; auto _t7 = Game::b_Graphics; auto _t8 = Game::m_a_String_II(1, jsub32(jadd32(96, Game::t_i), 7)); auto _t9 = 176; auto _t10 = 40; auto _t11 = 3; return _t6->m_b_GraphicsStringIII(_t7, _t8, _t9, _t10, _t11); }());
+            ([&]{ auto _t10 = Game::c_a; auto _t11 = Game::b_Graphics; auto _t12 = Game::m_a_String_II(1, jsub32(jadd32(96, Game::t_i), 7)); auto _t13 = 176; auto _t14 = 40; auto _t15 = 3; return _t10->m_b_GraphicsStringIII(_t11, _t12, _t13, _t14, _t15); }());
          }
       }
       if (((!Game::t_z))) {
          ((Game::c_a)->c_i = 2);
-         ([&]{ auto _t12 = Game::c_a; auto _t13 = Game::b_Graphics; auto _t14 = Game::m_a_String_II(1, 105); auto _t15 = 176; auto _t16 = 40; auto _t17 = 3; return _t12->m_b_GraphicsStringIII(_t13, _t14, _t15, _t16, _t17); }());
+         ([&]{ auto _t16 = Game::c_a; auto _t17 = Game::b_Graphics; auto _t18 = Game::m_a_String_II(1, 105); auto _t19 = 176; auto _t20 = 40; auto _t21 = 3; return _t16->m_b_GraphicsStringIII(_t17, _t18, _t19, _t20, _t21); }());
       }
       if (((Game::r_i == Game::s_i))) {
          ((Game::c_a)->c_i = 2);
-         ([&]{ auto _t18 = Game::c_a; auto _t19 = Game::b_Graphics; auto _t20 = Game::m_a_String_II(1, 106); auto _t21 = 176; auto _t22 = 80; auto _t23 = 17; return _t18->m_a_GraphicsStringIII(_t19, _t20, _t21, _t22, _t23); }());
+         ([&]{ auto _t22 = Game::c_a; auto _t23 = Game::b_Graphics; auto _t24 = Game::m_a_String_II(1, 106); auto _t25 = 176; auto _t26 = 80; auto _t27 = 17; return _t22->m_a_GraphicsStringIII(_t23, _t24, _t25, _t26, _t27); }());
          Game::m_a_GraphicsII(Game::b_Graphics, 38, 34);
       } else {
          Game::m_K_V();
       }
    }
-   (Game::a_Graphics)->drawImage(Game::a_Image, 0, 0, 20);
+   PortConfig::blit(Game::a_Graphics);
    if (((Game::o_z && Game::t_z))) {
       Game::m_b_IIII(0, 65, 352, 339);
       Game::q();
@@ -1634,16 +1634,14 @@ void Game::m_J_V() {
          (Game::c_i = 1);
       }
       if (((Game::c_i == 1))) {
-         Game::m_c_IIII(0, 0, 352, 416);
-         (Game::b_Graphics)->setColor(-16777216);
-         (Game::b_Graphics)->fillRect(0, 0, 352, 416);
+         PortConfig::uiBuffer(-16777216);
          ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 0, 176, 0, 0, 0, 0);
-         ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 0, 0, 0, 0, 0);
-         ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 352, 0, 1, 0, 0);
+         PortConfig::corner(Game::b_Graphics, false);
+         PortConfig::corner(Game::b_Graphics, true);
          ([&]{ auto _t0 = Game::c_a; auto _t1 = Game::b_Graphics; auto _t2 = Game::m_a_String_II(1, jadd32(77, Game::t_i)); auto _t3 = 176; auto _t4 = 48; auto _t5 = 17; return _t0->m_b_GraphicsStringIII(_t1, _t2, _t3, _t4, _t5); }());
          Game::m_K_V();
       }
-      (Game::a_Graphics)->drawImage(Game::a_Image, 0, 0, 20);
+      PortConfig::blit(Game::a_Graphics);
    }
 }
 
@@ -1701,7 +1699,7 @@ void Game::m_L_V() {
          (Game::f_i = 0);
          Game::m_b_IIII(0, 0, 352, 416);
          (Game::a_Graphics)->setColor(-16777216);
-         (Game::a_Graphics)->fillRect(0, 0, 352, 416);
+         PortConfig::fillScreen(Game::a_Graphics);
          Game::m_a_GraphicsI(Game::a_Graphics, 72);
          Game::m_a_GraphicsI(Game::a_Graphics, 343);
          Game::m_a_GraphicsII(Game::a_Graphics, 38, 31);
@@ -1804,6 +1802,7 @@ void Game::m_M_V() {
       }
       (Game::c_i++);
       if (((Game::c_i == 1))) {
+         PortConfig::shiftBuffer();
          Game::m_a_Graphics(Game::b_Graphics);
          ((Game::c_a)->c_i = 6);
          ([&]{ auto _t0 = Game::c_a; auto _t1 = Game::b_Graphics; auto _t2 = Game::m_a_String_II(1, 0); auto _t3 = 176; auto _t4 = 86; auto _t5 = 17; return _t0->m_a_GraphicsStringIII(_t1, _t2, _t3, _t4, _t5); }());
@@ -1815,7 +1814,7 @@ void Game::m_M_V() {
             }
          }
       }
-      (Game::a_Graphics)->drawImage(Game::a_Image, 0, 0, 20);
+      PortConfig::blit(Game::a_Graphics);
       Game::m_a_GraphicsIII(Game::a_Graphics, jadd32(125, jmul32(45, Game::C)), Game::C, 9);
       (Game::q_i++);
       Game::m_a_GraphicsII(Game::a_Graphics, 32, 31);
@@ -1872,6 +1871,7 @@ void Game::m_N_V() {
       }
       (Game::c_i++);
       if (((Game::c_i == 1))) {
+         PortConfig::shiftBuffer();
          Game::m_a_Graphics(Game::b_Graphics);
          Game::m_a_GraphicsIII(Game::b_Graphics, 99, Game::C, 6);
          ((Game::c_a)->c_i = 6);
@@ -1885,7 +1885,7 @@ void Game::m_N_V() {
             }
          }
       }
-      (Game::a_Graphics)->drawImage(Game::a_Image, 0, 0, 20);
+      PortConfig::blit(Game::a_Graphics);
       jint var3 = jsub32(Game::A, var0);
       ((Game::c_a)->c_i = 9);
       ([&]{ auto _t12 = Game::c_a; auto _t13 = Game::a_Graphics; auto _t14 = Game::m_a_String_II(1, jadd32(10, Game::A)); auto _t15 = 176; auto _t16 = jadd32(184, jmul32(22, var3)); auto _t17 = 17; return _t12->m_a_GraphicsStringIII(_t13, _t14, _t15, _t16, _t17); }());
@@ -1903,9 +1903,11 @@ void Game::m_O_V() {
    if ((((Game::c_i == 1) || (Game::f_i != 0)))) {
       Game::m_b_IIII(0, 0, 352, 416);
       (Game::a_Graphics)->setColor(0);
-      (Game::a_Graphics)->fillRect(0, 0, 352, 416);
+      PortConfig::fillScreen(Game::a_Graphics);
       ((Game::c_a)->c_i = 0);
-      ([&]{ auto _t0 = Game::c_a; auto _t1 = Game::a_Graphics; auto _t2 = Game::m_a_String_II(1, 68); auto _t3 = 347; auto _t4 = 411; auto _t5 = 40; return _t0->m_a_GraphicsStringIII(_t1, _t2, _t3, _t4, _t5); }());
+      PortConfig::openSides(Game::a_Graphics);
+      ([&]{ auto _t0 = Game::c_a; auto _t1 = Game::a_Graphics; auto _t2 = Game::m_a_String_II(1, 68); auto _t3 = jsub32(PortConfig::rx(Game::a_Graphics), 5); auto _t4 = 411; auto _t5 = 40; return _t0->m_a_GraphicsStringIII(_t1, _t2, _t3, _t4, _t5); }());
+      PortConfig::closeSides(Game::a_Graphics);
       ((Game::c_a)->c_i = 8);
       ([&]{ auto _t6 = Game::c_a; auto _t7 = Game::a_Graphics; auto _t8 = Game::m_a_String_II(1, 44); auto _t9 = 176; auto _t10 = 208; auto _t11 = 17; return _t6->m_a_GraphicsStringIII(_t7, _t8, _t9, _t10, _t11); }());
    }
@@ -1917,7 +1919,7 @@ void Game::m_O_V() {
    }
    if (((Game::c_i > 2))) {
       (Game::a_Graphics)->setColor(-16777216);
-      (Game::a_Graphics)->fillRect(0, 386, 352, 30);
+      PortConfig::fillWide(Game::a_Graphics, 386, 30);
       if ((((Game::c_i % 8) > 4))) {
          ((Game::c_a)->c_i = 0);
          ([&]{ auto _t12 = Game::c_a; auto _t13 = Game::a_Graphics; auto _t14 = Game::m_a_String_II(1, 159); auto _t15 = 176; auto _t16 = 411; auto _t17 = 33; return _t12->m_a_GraphicsStringIII(_t13, _t14, _t15, _t16, _t17); }());
@@ -1956,9 +1958,11 @@ void Game::m_P_V() {
    if ((((Game::c_i == 1) || (Game::f_i != 0)))) {
       Game::m_b_IIII(0, 0, 352, 416);
       (Game::a_Graphics)->setColor(0);
-      (Game::a_Graphics)->fillRect(0, 0, 352, 416);
+      PortConfig::fillScreen(Game::a_Graphics);
       ((Game::c_a)->c_i = 0);
-      ([&]{ auto _t0 = Game::c_a; auto _t1 = Game::a_Graphics; auto _t2 = Game::m_a_String_II(1, 68); auto _t3 = 347; auto _t4 = 411; auto _t5 = 40; return _t0->m_a_GraphicsStringIII(_t1, _t2, _t3, _t4, _t5); }());
+      PortConfig::openSides(Game::a_Graphics);
+      ([&]{ auto _t0 = Game::c_a; auto _t1 = Game::a_Graphics; auto _t2 = Game::m_a_String_II(1, 68); auto _t3 = jsub32(PortConfig::rx(Game::a_Graphics), 5); auto _t4 = 411; auto _t5 = 40; return _t0->m_a_GraphicsStringIII(_t1, _t2, _t3, _t4, _t5); }());
+      PortConfig::closeSides(Game::a_Graphics);
       (Game::C = (Game::A / 3));
       Game::m_a_GraphicsIII(Game::a_Graphics, 56, Game::C, 8);
       ((Game::c_a)->c_i = 8);
@@ -1973,7 +1977,7 @@ void Game::m_P_V() {
    }
    if (((Game::c_i > 2))) {
       (Game::a_Graphics)->setColor(-16777216);
-      (Game::a_Graphics)->fillRect(0, 389, 352, 27);
+      PortConfig::fillWide(Game::a_Graphics, 389, 27);
       if ((((Game::c_i % 8) > 4))) {
          ((Game::c_a)->c_i = 0);
          ([&]{ auto _t12 = Game::c_a; auto _t13 = Game::a_Graphics; auto _t14 = Game::m_a_String_II(1, 159); auto _t15 = 176; auto _t16 = 411; auto _t17 = 33; return _t12->m_a_GraphicsStringIII(_t13, _t14, _t15, _t16, _t17); }());
@@ -2124,20 +2128,20 @@ void Game::m_S_V() {
       }
       if (((Game::d_i != 0))) {
          (Game::a_Graphics)->setColor(0);
-         (Game::a_Graphics)->fillRect(0, 358, 352, 58);
+         PortConfig::fillWide(Game::a_Graphics, 358, 58);
          (Game::a_Graphics)->setColor(7829367);
-         (Game::a_Graphics)->drawLine(0, 357, 352, 357);
+         PortConfig::lineWide(Game::a_Graphics, 357);
          (Game::a_Graphics)->setColor(16777215);
-         (Game::a_Graphics)->drawLine(0, 356, 352, 356);
+         PortConfig::lineWide(Game::a_Graphics, 356);
          ((Game::c_a)->c_i = 0);
          ([&]{ auto _t0 = Game::c_a; auto _t1 = Game::a_Graphics; auto _t2 = Game::m_a_String_II(1, jsub32(jadd32(63, Game::d_i), 1)); auto _t3 = 176; auto _t4 = 383; auto _t5 = 3; return _t0->m_b_GraphicsStringIII(_t1, _t2, _t3, _t4, _t5); }());
          Game::m_a_GraphicsII(Game::a_Graphics, 23, 24);
-         if (((((Game::bt & 32768)) != 0))) {
+         if ((((([&]{ auto _t6 = Game::bt; auto _t7 = PortConfig::arenaMenuKey(); return (_t6 & _t7); }())) != 0))) {
             Game::m_j_I(1);
             Game::m_a_v_I(-2);
             Game::m_i_I(24);
          } else {
-            if (((((Game::bt & 65536)) != 0))) {
+            if ((((([&]{ auto _t8 = Game::bt; auto _t9 = PortConfig::arenaRestartKey(); return (_t8 & _t9); }())) != 0))) {
                Game::m_j_I(255);
             }
          }
@@ -2147,7 +2151,7 @@ void Game::m_S_V() {
          }
          if (((Game::L > 0))) {
             ((Game::c_a)->c_i = 0);
-            ([&]{ auto _t10 = Game::c_a; auto _t11 = Game::a_Graphics; auto _t12 = ([&]{ auto _t8 = jstr(([&]{ auto _t6 = jstr(Game::m_a_String_II(1, 57)); auto _t7 = jstr(Game::J); return jcat(_t6, _t7); }())); auto _t9 = jstr(Game::m_a_String_II(1, 58)); return jcat(_t8, _t9); }()); auto _t13 = 176; auto _t14 = 198; auto _t15 = 17; return _t10->m_a_GraphicsStringIII(_t11, _t12, _t13, _t14, _t15); }());
+            ([&]{ auto _t14 = Game::c_a; auto _t15 = Game::a_Graphics; auto _t16 = ([&]{ auto _t12 = jstr(([&]{ auto _t10 = jstr(Game::m_a_String_II(1, 57)); auto _t11 = jstr(Game::J); return jcat(_t10, _t11); }())); auto _t13 = jstr(Game::m_a_String_II(1, 58)); return jcat(_t12, _t13); }()); auto _t17 = 176; auto _t18 = 198; auto _t19 = 17; return _t14->m_a_GraphicsStringIII(_t15, _t16, _t17, _t18, _t19); }());
             (Game::L--);
             if (((Game::L == 0))) {
                (Game::K = 2);
@@ -2173,12 +2177,10 @@ void Game::m_T_V() {
       (Game::N = ((Game::b_c)->b_Ai)[5]);
       (Game::O = Game::Q);
       (Game::P = Game::R);
-      Game::m_c_IIII(0, 0, 352, 416);
-      (Game::b_Graphics)->setColor(0);
-      (Game::b_Graphics)->fillRect(0, 0, 352, 416);
+      PortConfig::uiBuffer(0);
       ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 0, 176, 0, 0, 0, 0);
-      ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 0, 0, 0, 0, 0);
-      ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 352, 0, 1, 0, 0);
+      PortConfig::corner(Game::b_Graphics, false);
+      PortConfig::corner(Game::b_Graphics, true);
       ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 1, 176, 416, 0, 0, 0);
       ((Game::c_a)->c_i = 12);
       ([&]{ auto _t4 = Game::c_a; auto _t5 = Game::b_Graphics; auto _t6 = ([&]{ auto _t2 = jstr(([&]{ auto _t0 = jstr(Game::m_a_String_II(1, 57)); auto _t1 = jstr(Game::J); return jcat(_t0, _t1); }())); auto _t3 = jstr(Game::m_a_String_II(1, 58)); return jcat(_t2, _t3); }()); auto _t7 = 176; auto _t8 = 70; auto _t9 = 17; return _t4->m_a_GraphicsStringIII(_t5, _t6, _t7, _t8, _t9); }());
@@ -2199,7 +2201,7 @@ void Game::m_T_V() {
    }
    if (((Game::f_i != 0))) {
       (Game::f_i = 0);
-      (Game::a_Graphics)->drawImage(Game::a_Image, 0, 0, 20);
+      PortConfig::blit(Game::a_Graphics);
    }
    if (((((Game::bt & 81952)) != 0))) {
       Game::m_f_I(10);
@@ -2229,9 +2231,7 @@ void Game::m_T_V() {
 void Game::m_U_V() {
    if (((Game::L == 0))) {
       (Game::L = 1);
-      Game::m_c_IIII(0, 0, 352, 416);
-      (Game::b_Graphics)->setColor(0);
-      (Game::b_Graphics)->fillRect(0, 0, 352, 416);
+      PortConfig::uiBuffer(0);
       Game::m_a_StringZ(jlit(u"/s0"), false);
       Arr<jbyte> var0 = Game::m_a_IZ(3, false);
       Game::u();
@@ -2241,8 +2241,8 @@ void Game::m_U_V() {
       ((Game::a_Aa)[3] = nullptr);
       System::gc();
       ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 0, 176, 0, 0, 0, 0);
-      ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 0, 0, 0, 0, 0);
-      ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 352, 0, 1, 0, 0);
+      PortConfig::corner(Game::b_Graphics, false);
+      PortConfig::corner(Game::b_Graphics, true);
       ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 1, 176, 416, 0, 0, 0);
       ((Game::c_a)->c_i = 0);
       ([&]{ auto _t3 = Game::c_a; auto _t4 = Game::b_Graphics; auto _t5 = Game::m_a_String_II(1, 72); auto _t6 = 176; auto _t7 = 392; auto _t8 = 33; return _t3->m_b_GraphicsStringIII(_t4, _t5, _t6, _t7, _t8); }());
@@ -2251,7 +2251,7 @@ void Game::m_U_V() {
    }
    if (((Game::f_i != 0))) {
       (Game::f_i = 0);
-      (Game::a_Graphics)->drawImage(Game::a_Image, 0, 0, 20);
+      PortConfig::blit(Game::a_Graphics);
    }
    if (((((Game::bt & 81952)) != 0))) {
       Game::m_a_v_I(-2);
@@ -2313,11 +2313,11 @@ void Game::m_V_V() {
          }
          if (((Game::d_i == 1))) {
             (Game::a_Graphics)->setColor(0);
-            (Game::a_Graphics)->fillRect(0, 358, 352, 58);
+            PortConfig::fillWide(Game::a_Graphics, 358, 58);
             (Game::a_Graphics)->setColor(7829367);
-            (Game::a_Graphics)->drawLine(0, 357, 352, 357);
+            PortConfig::lineWide(Game::a_Graphics, 357);
             (Game::a_Graphics)->setColor(16777215);
-            (Game::a_Graphics)->drawLine(0, 356, 352, 356);
+            PortConfig::lineWide(Game::a_Graphics, 356);
             ((Game::c_a)->c_i = 0);
             ([&]{ auto _t0 = Game::c_a; auto _t1 = Game::a_Graphics; auto _t2 = Game::m_a_String_II(1, 76); auto _t3 = 176; auto _t4 = 380; auto _t5 = 3; return _t0->m_b_GraphicsStringIII(_t1, _t2, _t3, _t4, _t5); }());
             Game::m_a_GraphicsII(Game::a_Graphics, 37, 24);
@@ -2479,9 +2479,7 @@ void Game::m_Y_V() {
          (Game::c_i = -1);
          return;
       }
-      Game::m_c_IIII(0, 0, 352, 416);
-      (Game::b_Graphics)->setColor(-16777216);
-      (Game::b_Graphics)->fillRect(0, 0, 352, 416);
+      PortConfig::uiBuffer(-16777216);
       Game::m_ad_V();
       Game::m_a_StringZ(jlit(u"/s0"), false);
       Arr<jbyte> var0 = Game::m_a_IZ(3, false);
@@ -2492,8 +2490,8 @@ void Game::m_Y_V() {
       ((Game::a_Aa)[3] = nullptr);
       System::gc();
       ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 0, 176, 0, 0, 0, 0);
-      ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 0, 0, 0, 0, 0);
-      ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 352, 0, 1, 0, 0);
+      PortConfig::corner(Game::b_Graphics, false);
+      PortConfig::corner(Game::b_Graphics, true);
       ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 1, 176, 416, 0, 0, 0);
    }
    if (((Game::c_i == 1))) {
@@ -2509,7 +2507,7 @@ void Game::m_Y_V() {
       (Game::c_i = 1);
    }
    if ((((Game::c_i == 1) || (Game::f_i != 0)))) {
-      (Game::a_Graphics)->drawImage(Game::a_Image, 0, 0, 20);
+      PortConfig::blit(Game::a_Graphics);
       ((Game::c_a)->c_i = 8);
       ([&]{ auto _t3 = Game::c_a; auto _t4 = Game::a_Graphics; auto _t5 = Game::m_a_String_II(1, jadd32((Game::j_Ai)[Game::W], Game::X)); auto _t6 = 176; auto _t7 = 382; auto _t8 = 33; return _t3->m_b_GraphicsStringIII(_t4, _t5, _t6, _t7, _t8); }());
       Game::m_a_GraphicsII(Game::a_Graphics, 38, 34);
@@ -2540,12 +2538,10 @@ void Game::m_Z_V() {
       if (((Game::z_i > 10))) {
          (Game::z_i = 10);
       }
-      Game::m_c_IIII(0, 0, 352, 416);
-      (Game::b_Graphics)->setColor(0);
-      (Game::b_Graphics)->fillRect(0, 0, 352, 416);
+      PortConfig::uiBuffer(0);
       ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 0, 176, 0, 0, 0, 0);
-      ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 0, 0, 0, 0, 0);
-      ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 352, 0, 1, 0, 0);
+      PortConfig::corner(Game::b_Graphics, false);
+      PortConfig::corner(Game::b_Graphics, true);
       ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 1, 176, 416, 0, 0, 0);
       ((Game::c_a)->c_i = 12);
       ([&]{ auto _t0 = Game::c_a; auto _t1 = Game::b_Graphics; auto _t2 = Game::m_a_String_II(1, 46); auto _t3 = 176; auto _t4 = 55; auto _t5 = 17; return _t0->m_a_GraphicsStringIII(_t1, _t2, _t3, _t4, _t5); }());
@@ -2578,7 +2574,7 @@ void Game::m_Z_V() {
    }
    if (((Game::f_i != 0))) {
       (Game::f_i = 0);
-      (Game::a_Graphics)->drawImage(Game::a_Image, 0, 0, 20);
+      PortConfig::blit(Game::a_Graphics);
    }
    if (((((Game::bt & 81952)) != 0))) {
       jshort var3 = 0;
@@ -2653,10 +2649,10 @@ void Game::m_a_StringJI(Ref<String> var0, jlong var1, jint var3) {
 
 void Game::m_g_II(jint var0, jint var1) {
    (Game::a_Graphics)->setColor(-61167);
-   (Game::a_Graphics)->fillRect(0, var0, 352, jsub32(var1, var0));
+   PortConfig::fillWide(Game::a_Graphics, var0, jsub32(var1, var0));
    (Game::a_Graphics)->setColor(-16777216);
-   (Game::a_Graphics)->drawLine(0, var0, 352, var0);
-   (Game::a_Graphics)->drawLine(0, var1, 352, var1);
+   PortConfig::lineWide(Game::a_Graphics, var0);
+   PortConfig::lineWide(Game::a_Graphics, var1);
 }
 
 void Game::m_aa_V() {
@@ -2695,12 +2691,10 @@ void Game::m_aa_V() {
 
 void Game::m_ab_V() {
    if (((Game::f_i != 0))) {
-      Game::m_c_IIII(0, 0, 352, 416);
-      (Game::b_Graphics)->setColor(-16777216);
-      (Game::b_Graphics)->fillRect(0, 0, 352, 416);
+      PortConfig::uiBuffer(-16777216);
       ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 0, 176, 0, 0, 0, 0);
-      ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 0, 0, 0, 0, 0);
-      ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 2, 352, 0, 1, 0, 0);
+      PortConfig::corner(Game::b_Graphics, false);
+      PortConfig::corner(Game::b_Graphics, true);
       ((Game::a_Aa)[2])->m_a_GraphicsIIIIII(Game::b_Graphics, 1, 176, 416, 0, 0, 0);
       ((Game::c_a)->c_i = 12);
       (Game::c_a)->m_b_GraphicsStringIII(Game::b_Graphics, Game::e_String, 176, 208, 3);
@@ -2708,7 +2702,7 @@ void Game::m_ab_V() {
    }
    if (((Game::f_i != 0))) {
       (Game::f_i = 0);
-      (Game::a_Graphics)->drawImage(Game::a_Image, 0, 0, 20);
+      PortConfig::blit(Game::a_Graphics);
    }
    if (((((Game::bt & 81952)) != 0))) {
       Game::m_a_v_I(-2);
@@ -2819,12 +2813,12 @@ void Game::m_ac_V() {
          jint var2 = jmul32(Game::al, 8);
          jint var3 = jsub32(387, var2);
          (Game::a_Graphics)->setColor(0);
-         (Game::a_Graphics)->fillRect(0, 29, 352, var2);
+         PortConfig::fillWide(Game::a_Graphics, 29, var2);
          if (((Game::an >= 0))) {
             (var2 = jsub32(352, var3));
          }
          if (((var2 > 0))) {
-            (Game::a_Graphics)->fillRect(0, var3, 352, var2);
+            PortConfig::fillWide(Game::a_Graphics, var3, var2);
          }
       }
    } else {
@@ -2919,11 +2913,11 @@ void Game::m_ac_V() {
    if (((Game::an >= 0))) {
       if (((((Game::Y & 65536)) != 0))) {
          (Game::a_Graphics)->setColor(2826511);
-         (Game::a_Graphics)->fillRect(0, 352, 352, 64);
+         PortConfig::fillWide(Game::a_Graphics, 352, 64);
          (Game::a_Graphics)->setColor(6112796);
-         (Game::a_Graphics)->drawLine(0, 353, 352, 353);
+         PortConfig::lineWide(Game::a_Graphics, 353);
          (Game::a_Graphics)->setColor(0);
-         (Game::a_Graphics)->drawLine(0, 352, 352, 352);
+         PortConfig::lineWide(Game::a_Graphics, 352);
          ((Game::c_a)->c_i = 0);
          ([&]{ auto _t8 = Game::c_a; auto _t9 = Game::a_Graphics; auto _t10 = Game::m_a_String_II(3, Game::an); auto _t11 = 176; auto _t12 = 384; auto _t13 = 3; return _t8->m_b_GraphicsStringIII(_t9, _t10, _t11, _t12, _t13); }());
       }
@@ -2931,7 +2925,7 @@ void Game::m_ac_V() {
       if (((((Game::Y & 65536)) != 0))) {
          if ((Game::l_z)) {
             (Game::a_Graphics)->setColor(0);
-            (Game::a_Graphics)->fillRect(0, 358, 352, 416);
+            PortConfig::fillWide(Game::a_Graphics, 358, 416);
             (Game::l_z = false);
          }
          (var9)->m_a_GraphicsIIIIII(Game::a_Graphics, 4, 0, 416, 0, 0, 0);
@@ -3011,6 +3005,7 @@ void Game::m_ac_V() {
       }
       (var9)->m_a_GraphicsIIIIII(Game::a_Graphics, 3, 0, 416, 0, 0, 0);
    }
+   PortConfig::hudSides(Game::a_Graphics);
    (Game::Y = 0);
 }
 

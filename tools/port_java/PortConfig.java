@@ -5,7 +5,8 @@ import javax.microedition.lcdui.Graphics;
  *
  * The N90 screen is 352x416; the port's logical screen is screenWidth x 416. Every frame is drawn
  * with the original 352-wide layout translated to the centre of the screen (ui), so menus, the
- * HUD and every interface screen keep their look; the side strips are cleared. Only the level is
+ * HUD and every interface screen keep their look, and the interface's frame (softkeys, ornaments,
+ * bands, the menus' wall, the HUD rails) is spread to the screen's edges. Only the level is
  * drawn at full width: the camera clamp, the look-ahead target, the actor visibility box and the
  * tile ring buffer use the view width (view) instead of 352, so the wider screen shows more of the
  * level and enemies wake at its real edges. A level narrower than the screen is shown whole,
@@ -34,6 +35,21 @@ final class PortConfig {
    static void desktopMenus() {
       desktop = true;
       Game.a_AAi[3] = new int[]{3, 12, 16, PortMenu.ENTRY_ID, 32, 31};
+   }
+
+   /** Keys that leave HIGHSCORES (Game.H): the left softkey on the phone, either softkey (BACK is drawn right) on the desktop. */
+   static int highscoresBack() {
+      return desktop ? 32768 | 65536 : 32768;
+   }
+
+   /** Key of the arena prompt's MAIN MENU (drawn right): the left softkey on the phone, the right one on the desktop. */
+   static int arenaMenuKey() {
+      return desktop ? 65536 : 32768;
+   }
+
+   /** Key of the arena prompt's RESTART (drawn left): the right softkey on the phone, the left one on the desktop. */
+   static int arenaRestartKey() {
+      return desktop ? 32768 : 65536;
    }
 
    static boolean wide() {
@@ -175,6 +191,7 @@ final class PortConfig {
    static void beginFrame(Graphics g) {
       int u = ui();
       worldDrawn = false;
+      frameState = Game.a_i;
       if (u > 0) {
          g.translate(u, 0);
          g.setClip(-u, 0, screenWidth, HEIGHT);
@@ -196,8 +213,19 @@ final class PortConfig {
     * screen (menus, chapter titles, PC OPTIONS) gets black strips.
     */
    static void endFrame(Graphics g) {
+      Graphics b = Game.b_Graphics;
+      if (b != null && (b.getTranslateX() != 0 || b.getTranslateY() != 0)) {
+         // an interface composed across the screen: the buffer's other users draw from its origin
+         b.translate(-b.getTranslateX(), -b.getTranslateY());
+      }
+
       int u = ui();
-      if (u <= 0 || worldDrawn) {
+      if (u <= 0) {
+         return;
+      }
+
+      if (worldDrawn) {
+         uiSides = -1;
          return;
       }
 
@@ -206,11 +234,23 @@ final class PortConfig {
          return;
       }
 
+      // A paint that switched state (a menu choice, a key on the title) leaves the centre showing the
+      // screen it came from, so the sides stay as they are; the next screen's own paint decides.
+      if (s != frameState) {
+         return;
+      }
+
+      // an interface screen that spread to the sides keeps them while it is shown
+      if (uiSides == s) {
+         return;
+      }
+
       g.setClip(-u, 0, screenWidth, HEIGHT);
       g.setColor(0);
       g.fillRect(-u, 0, u, HEIGHT);
       g.fillRect(BASE, 0, screenWidth - BASE - u, HEIGHT);
       worldOnSides = false;
+      uiSides = -1;
    }
 
    /**
@@ -245,6 +285,8 @@ final class PortConfig {
 
       worldOnSides = wide();
       worldDrawn = true;
+      // the buffer is the level's tile ring again
+      bufferShifted = false;
    }
 
    /**
@@ -269,13 +311,197 @@ final class PortConfig {
       return -ui();
    }
 
-   /** Left edge of a full-screen overlay (the pause hatching): the screen while the level fills it, else 0. */
+   /** Left edge of a full-screen overlay (the pause hatching): the screen while the level or an interface fills it, else 0. */
    static int coverLeft() {
-      return worldOnSides ? -((ui() + 1) & ~1) : 0;
+      return worldOnSides || uiSides >= 0 ? -((ui() + 1) & ~1) : 0;
    }
 
-   /** Right edge of a full-screen overlay: the screen while the level fills it, else 352. */
+   /** Right edge of a full-screen overlay: the screen while the level or an interface fills it, else 352. */
    static int coverRight() {
-      return worldOnSides ? screenWidth - ui() : BASE;
+      return worldOnSides || uiSides >= 0 ? screenWidth - ui() : BASE;
+   }
+
+   // ------------------------------------------------------------------ the interface across the screen
+   //
+   // Interface screens keep the 352 layout in the middle and spread what belongs to the screen's
+   // frame to its edges: the softkeys and the corner ornaments go to the screen corners, divider
+   // lines, message bands and black bars span the screen, the menus' tiled wall continues to both
+   // sides and the HUD's top and bottom rails run out to the edges. Screens the game composes in the
+   // scroll buffer are composed there with the layout at ui() (shiftBuffer), so the buffer holds the
+   // whole screen and is blitted from the screen's left edge (blit).
+
+   /** The game state whose interface was drawn on the side strips (-1: they are black or hold the level). */
+   static int uiSides = -1;
+   /** The game state when this paint began. */
+   static int frameState;
+   /** The scroll buffer holds an interface composed across the screen (buffer x 0 is screen x 0). */
+   static boolean bufferShifted;
+
+   private static int clipX, clipY, clipW, clipH;
+   private static boolean opened;
+
+   /** Right edge of the screen in layout coordinates. */
+   static int right() {
+      return screenWidth - ui();
+   }
+
+   /**
+    * Left edge of the interface on g, in layout coordinates: the screen's on the screen and on the
+    * shifted scroll buffer, 0 (the layout's) at 352 or on the buffer composed the phone's way.
+    */
+   static int lx(Graphics g) {
+      if (!wide() || g == Game.b_Graphics && g.getTranslateX() == 0) {
+         return 0;
+      }
+
+      return -ui();
+   }
+
+   /** Right edge of the interface on g (352 where lx is 0). */
+   static int rx(Graphics g) {
+      return lx(g) == 0 ? BASE : right();
+   }
+
+   /** Half the interface width on g (176 at 352): divider lines are centred on 176 and span it. */
+   static int half(Graphics g) {
+      return (rx(g) - lx(g)) / 2;
+   }
+
+   /** Lets g draw across the interface width until closeSides; nothing at 352. */
+   static void openSides(Graphics g) {
+      if (opened || lx(g) == 0) {
+         return;
+      }
+
+      opened = true;
+      clipX = g.getClipX();
+      clipY = g.getClipY();
+      clipW = g.getClipWidth();
+      clipH = g.getClipHeight();
+      g.setClip(lx(g), 0, rx(g) - lx(g), HEIGHT);
+      if (g != Game.b_Graphics && !worldDrawn) {
+         // over the level its own rules keep the sides (endFrame)
+         uiSides = Game.a_i;
+         worldOnSides = false;
+      }
+   }
+
+   static void closeSides(Graphics g) {
+      if (opened) {
+         opened = false;
+         g.setClip(clipX, clipY, clipW, clipH);
+      }
+   }
+
+   /** fillRect(0, y, 352, h) across the interface width, in the current colour. */
+   static void fillWide(Graphics g, int y, int h) {
+      openSides(g);
+      g.fillRect(lx(g), y, rx(g) - lx(g), h);
+      closeSides(g);
+   }
+
+   /** drawLine(0, y, 352, y) across the interface width, in the current colour. */
+   static void lineWide(Graphics g, int y) {
+      openSides(g);
+      g.drawLine(lx(g), y, rx(g), y);
+      closeSides(g);
+   }
+
+   /** A corner ornament (Game.a_Aa[2] frame 2) at the left edge, or mirrored at the right one. */
+   static void corner(Graphics g, boolean rightSide) {
+      openSides(g);
+      Game.a_Aa[2].a(g, 2, rightSide ? rx(g) : lx(g), 0, rightSide ? 1 : 0, 0, 0);
+      closeSides(g);
+   }
+
+   /** The scroll buffer is about to receive an interface screen: in a wide view it is composed across the screen. */
+   static void shiftBuffer() {
+      Graphics b = Game.b_Graphics;
+      if (!wide() || b == null) {
+         return;
+      }
+
+      b.translate(ui() - b.getTranslateX(), -b.getTranslateY());
+      bufferShifted = true;
+   }
+
+   /** c(0, 0, 352, 416) and a fill of it in colour: the start of an interface screen composed in the buffer. */
+   static void uiBuffer(int color) {
+      Graphics b = Game.b_Graphics;
+      shiftBuffer();
+      b.setClip(lx(b), 0, rx(b) - lx(b), HEIGHT);
+      b.setColor(color);
+      b.fillRect(lx(b), 0, rx(b) - lx(b), HEIGHT);
+   }
+
+   /** drawImage(a_Image, 0, 0, 20) of an interface screen composed in the buffer. */
+   static void blit(Graphics g) {
+      if (!bufferShifted || !wide()) {
+         g.drawImage(Game.a_Image, 0, 0, 20);
+         return;
+      }
+
+      openSides(g);
+      g.drawImage(Game.a_Image, lx(g), 0, 20);
+      closeSides(g);
+   }
+
+   /** First column of a menu wall row (the tiled background of the menus): 0, or the screen's left edge. */
+   static int wallFrom(Graphics g) {
+      int x = lx(g);
+      return x >= 0 ? 0 : -((-x + 19) / 20);
+   }
+
+   /** End column of a menu wall row: the map's width (av), or past the screen's right edge. */
+   static int wallTo(Graphics g) {
+      return lx(g) == 0 ? Game.av : (rx(g) + 19) / 20;
+   }
+
+   /** Map column drawn at wall column c: the wall repeats beside itself. */
+   static int wallColumn(int c) {
+      int av = Game.av;
+      return (c % av + av) % av;
+   }
+
+   /** Colours of the HUD's top rail (rows 0-28) and bottom rail (rows 387-415) beside the 352 HUD. */
+   static final int[] TOP_RAIL = new int[]{
+      0x222200, 0x111100, 0x443311, 0x886622, 0x554411, 0x443311, 0x222200, 0x222200, 0x222200, 0x222200,
+      0x222200, 0x222200, 0x222200, 0x222200, 0x222200, 0x222200, 0x222200, 0x222200, 0x222200, 0x111100,
+      0x222200, 0x886622, 0x554411, 0x443311, 0x443311, 0x222200, 0x222200, 0x000000, 0x443311};
+   static final int[] BOTTOM_RAIL = new int[]{
+      0x000000, 0x111100, 0x443311, 0x886622, 0x554411, 0x443311, 0x222200, 0x222200, 0x222200, 0x222200,
+      0x222200, 0x222200, 0x222200, 0x222200, 0x222200, 0x222200, 0x222200, 0x222200, 0x222200, 0x222200,
+      0x222200, 0x222200, 0x222200, 0x111100, 0x443311, 0x886622, 0x554411, 0x443311, 0x111100};
+
+   /**
+    * End of the HUD (Game.ac): its rails continue on the side strips, the bottom one unless a
+    * message box (Game.an >= 0) spans the bottom of the screen.
+    */
+   static void hudSides(Graphics g) {
+      int u = ui();
+      if (!wide() || u <= 0) {
+         return;
+      }
+
+      int cx = g.getClipX();
+      int cy = g.getClipY();
+      int cw = g.getClipWidth();
+      int ch = g.getClipHeight();
+      g.setClip(-u, 0, screenWidth, HEIGHT);
+      rail(g, TOP_RAIL, 0);
+      if (Game.an < 0) {
+         rail(g, BOTTOM_RAIL, 387);
+      }
+
+      g.setClip(cx, cy, cw, ch);
+   }
+
+   private static void rail(Graphics g, int[] colors, int y) {
+      int u = ui();
+      for (int n = 0; n < colors.length; n++) {
+         g.setColor(colors[n]);
+         g.drawLine(-u, y + n, -1, y + n);
+         g.drawLine(BASE, y + n, right() - 1, y + n);
+      }
    }
 }

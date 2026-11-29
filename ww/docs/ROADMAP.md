@@ -14,6 +14,9 @@ The current remaining-work list. Update it in place when work lands.
 - [x] Decompile; rename classes (Game, Sprite, Pack, Actor) and, automatically, the 281 same-named members; fix two char locals, four narrowed locals and three casts that `tools/check_narrowing.py` found (0 findings remain).
 - [x] Translate to C++ and run natively on the shared runtime; the game's thread as a fiber on a deterministic clock; tick-by-tick oracle with the same scheduler on the JVM (`tools/check_engine.py`).
 - [x] Widescreen (auto, 352, 554, 666, 740, 970): layout centred, the level at full width.
+- [x] Interface across a wide screen: softkeys and corner ornaments at the screen corners, dividers,
+  message boxes, bands and the death prompt full width, the menus' wall continued, the HUD rails
+  extended (checked by screenshots at 740 and 970; replay exact at alpha 1).
 - [x] Render-only interpolation from recorded draw calls; replay at alpha 1 verified at 352 and 740.
 - [x] Keyboard and XInput gamepad (jump with a direction uses the diagonal jumps); PC OPTIONS in the game's Options menu.
 - [x] Smoother input: stick hysteresis and wider horizontal sector; optional input buffer for held jump/attack presses (scripted checks, no playtest yet).
@@ -25,7 +28,6 @@ The current remaining-work list. Update it in place when work lands.
   display mode and at native/60/144 fps.
 - [ ] Human check of the PC options flows (rebinding by capture, gamepad page) and of gamepad and
   audio output on real hardware; both were only exercised by unattended runs.
-- [ ] Widen the HUD bands' ornaments instead of centring them between black side strips.
 - [ ] Per-actor interpolation layers (actors currently move with the world layer between ticks).
 - [ ] Oracle scenarios that reach later levels (a save with levels unlocked, or the arena).
 - [ ] A published release; the launcher's self-update has not been exercised against one.
