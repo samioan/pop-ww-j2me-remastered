@@ -22,6 +22,8 @@ The current remaining-work list. Update it in place when work lands.
 - [x] Render-only interpolation from recorded draw calls; replay at alpha 1 verified at 352 and 740.
 - [x] Keyboard and XInput gamepad (jump with a direction uses the diagonal jumps); PC OPTIONS in the game's Options menu.
 - [x] Smoother input: stick hysteresis and wider horizontal sector; optional input buffer for held jump/attack presses (scripted checks, no playtest yet).
+- [x] Release 1.0.0: README, release notes and social preview; `PrinceOfPersiaWWRemastered-v1.0.0-win64.zip`
+  published on GitHub (built and package-checked locally: the account's Actions runs are blocked by billing).
 - [x] MIDI music and sound through the system synthesizer; RMS saves; launcher with the Remastered poster art (tools/make_art.py); data-free CI and package check.
 
 ## Remaining
@@ -32,7 +34,8 @@ The current remaining-work list. Update it in place when work lands.
   audio output on real hardware; both were only exercised by unattended runs.
 - [ ] Per-actor interpolation layers (actors currently move with the world layer between ticks).
 - [ ] Oracle scenarios that reach later levels (a save with levels unlocked, or the arena).
-- [ ] A published release; the launcher's self-update has not been exercised against one.
+- [ ] The launcher's self-update against a published release (v1.0.0 is published; the update
+  check is an unauthenticated API call, so it sees releases only once the repository is public).
 - [ ] A scripted, replayable playthrough checked against the original.
 
 ## Verification
