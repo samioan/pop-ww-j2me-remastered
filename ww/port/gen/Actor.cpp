@@ -783,8 +783,8 @@ void Actor::p_v() {
       if ((((this)->a_i < jsub32(8192, Game::be)))) {
          ((this)->a_i = jsub32(8192, Game::be));
       }
-      if ((((this)->a_i > jsub32(63744, Game::be)))) {
-         ((this)->a_i = jsub32(63744, Game::be));
+      if ((([&]{ auto _t2 = (this)->a_i; auto _t3 = ([&]{ auto _t0 = jsub32(PortConfig::span(), 8192); auto _t1 = Game::be; return jsub32(_t0, _t1); }()); return (_t2 > _t3); }()))) {
+         ([&]{ auto _t6 = this; auto _t7 = (jint)(([&]{ auto _t4 = jsub32(PortConfig::span(), 8192); auto _t5 = Game::be; return jsub32(_t4, _t5); }())); return _t6->a_i = _t7; }());
       }
       if ((((this)->b_i < jsub32(8192, Game::bf)))) {
          ((this)->b_i = jsub32(8192, Game::bf));
@@ -3939,8 +3939,8 @@ void Actor::ah() {
          if ((((this)->a_i < jsub32(4096, Game::be)))) {
             ((this)->a_i = jsub32(4096, Game::be));
          }
-         if ((((this)->a_i > jsub32(67840, Game::be)))) {
-            ((this)->a_i = jsub32(67840, Game::be));
+         if ((([&]{ auto _t2 = (this)->a_i; auto _t3 = ([&]{ auto _t0 = jsub32(PortConfig::span(), 4096); auto _t1 = Game::be; return jsub32(_t0, _t1); }()); return (_t2 > _t3); }()))) {
+            ([&]{ auto _t6 = this; auto _t7 = (jint)(([&]{ auto _t4 = jsub32(PortConfig::span(), 4096); auto _t5 = Game::be; return jsub32(_t4, _t5); }())); return _t6->a_i = _t7; }());
          }
          if ((((this)->b_i < jsub32(8192, Game::bf)))) {
             ((this)->b_i = jsub32(8192, Game::bf));

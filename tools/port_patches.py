@@ -53,6 +53,13 @@ PORT_PATCHES: list[tuple[str, str, str, int]] = [
     ("Game.java", "         b(0, var3, 352, var5);\n", f"         b(0, var3, {V}, var5);\n         PortConfig.worldClip();\n", 1),
     ("Actor.java", "      var1[0] += b_c.a_i - 71936;\n", "      var1[0] += b_c.a_i - PortConfig.span();\n", 1),
     ("Actor.java", "if (Math.abs(c_c.a_i - this.a_i) < 71936 && ", "if (Math.abs(c_c.a_i - this.a_i) < PortConfig.span() && ", 1),
+    # a fight that locks the camera (Game.p_z, the "kill them before they reach the switches" traps)
+    # keeps the prince and the enemies inside the view: its right edge is the view's, not 352's
+    # (-be is the view's left edge, which the camera lead moves left in a wide view)
+    ("Actor.java", "         if (this.a_i > 63744 - Game.be) {\n            this.a_i = 63744 - Game.be;\n",
+     "         if (this.a_i > PortConfig.span() - 8192 - Game.be) {\n            this.a_i = PortConfig.span() - 8192 - Game.be;\n", 1),
+    ("Actor.java", "            if (this.a_i > 67840 - Game.be) {\n               this.a_i = 67840 - Game.be;\n",
+     "            if (this.a_i > PortConfig.span() - 4096 - Game.be) {\n               this.a_i = PortConfig.span() - 4096 - Game.be;\n", 1),
 
     # tile ring buffer: 19 columns (380 px) on the phone, ring() columns in a wide view
     ("Game.java", "            if ((var4 = (-var3 + 15) / 16) >= 19) {\n", f"            if ((var4 = (-var3 + 15) / 16) >= {R}) {{\n", 1),
