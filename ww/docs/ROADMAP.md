@@ -19,6 +19,10 @@ The current remaining-work list. Update it in place when work lands.
 - [x] Interface across a wide screen: softkeys and corner ornaments at the screen corners, dividers,
   message boxes, bands and the death prompt full width, the menus' wall continued, the HUD rails
   extended (checked by screenshots at 740 and 970; replay exact at alpha 1).
+- [x] One moon in a wide view: the ship levels repeat the moon in the background map for the phone's
+  view; a wide view draws a copy without the moons (and reflections) that would share the view
+  (`PortConfig.thinMoons`; in-engine map checked at 554, 740 and 970, screenshots of level 1 at 740;
+  a width change mid-level re-thins but is not covered by a scripted check).
 - [x] Render-only interpolation from recorded draw calls; replay at alpha 1 verified at 352 and 740.
 - [x] Keyboard and XInput gamepad (jump with a direction uses the diagonal jumps); PC OPTIONS in the game's Options menu.
 - [x] Smoother input: stick hysteresis and wider horizontal sector; optional input buffer for held jump/attack presses (scripted checks, no playtest yet).

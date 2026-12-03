@@ -79,7 +79,229 @@ jint PortConfig::lead() {
 }
 
 void PortConfig::widthChanged() {
+   if ((((PortConfig::sky != nullptr) && (Game::b_Ab != nullptr)))) {
+      (Game::b_Ab = PortConfig::thinMoons(PortConfig::sky));
+   }
    (Game::q_z = true);
+}
+
+Arr<jbyte> PortConfig::skyLoaded(Arr<jbyte> map) {
+   (PortConfig::sky = map);
+   return PortConfig::thinMoons(map);
+}
+
+Arr<jbyte> PortConfig::thinMoons(Arr<jbyte> map) {
+   jint av = Game::av;
+   jint aw = Game::aw;
+   if (((((((!PortConfig::wide()) || (map == nullptr)) || (av < 8)) || (aw < 4)) || ((map).length() < jmul32(av, aw))))) {
+      return map;
+   }
+   Arr<jint> count = jnewarray<Arr<jint>>(256);
+   {
+      jint i = 0;
+      for (; (i < jmul32(av, aw)); (i++)) {
+         ((count)[((map)[i] & 255)]++);
+      }
+   }
+   Arr<jint> mx = jnewarray<Arr<jint>>(32);
+   Arr<jint> my = jnewarray<Arr<jint>>(32);
+   jint moons = 0;
+   Arr<jboolean> moonTile = jnewarray<Arr<jboolean>>(256);
+   Arr<jint> seen = jnewarray<Arr<jint>>(256);
+   jint stamp = 0;
+   {
+      jint y = 0;
+      for (; ((jadd32(y, 4) <= aw) && (moons < 32)); (y++)) {
+         {
+            jint x = 0;
+            for (; ((jadd32(x, 4) <= av) && (moons < 32)); (x++)) {
+               jint c = (count)[((map)[jadd32(jmul32(y, av), x)] & 255)];
+               if (((c < 2))) {
+                  continue;
+               }
+               (stamp++);
+               jboolean block = true;
+               {
+                  jint k = 0;
+                  for (; ((k < 16) && block); (k++)) {
+                     jint t = ((map)[jadd32(jadd32(jmul32((jadd32(y, (k / 4))), av), x), (k % 4))] & 255);
+                     (block = (((seen)[t] != stamp) && ((count)[t] == c)));
+                     ((seen)[t] = stamp);
+                  }
+               }
+               if (((block && (PortConfig::blockRepeats(map, av, aw, x, y) == c)))) {
+                  ((mx)[moons] = x);
+                  ((my)[moons] = y);
+                  (moons++);
+                  {
+                     jint k = 0;
+                     for (; (k < 16); (k++)) {
+                        ((moonTile)[((map)[jadd32(jadd32(jmul32((jadd32(y, (k / 4))), av), x), (k % 4))] & 255)] = true);
+                     }
+                  }
+               }
+            }
+         }
+      }
+   }
+   if (((moons < 2))) {
+      return map;
+   }
+   {
+      jint i = 1;
+      for (; (i < moons); (i++)) {
+         {
+            jint j = i;
+            for (; ((j > 0) && ((((mx)[j] < (mx)[jsub32(j, 1)]) || (((mx)[j] == (mx)[jsub32(j, 1)]) && ((my)[j] < (my)[jsub32(j, 1)]))))); (j--)) {
+               jint t = (mx)[j];
+               ((mx)[j] = (mx)[jsub32(j, 1)]);
+               ((mx)[jsub32(j, 1)] = t);
+               (t = (my)[j]);
+               ((my)[j] = (my)[jsub32(j, 1)]);
+               ((my)[jsub32(j, 1)] = t);
+            }
+         }
+      }
+   }
+   Arr<jboolean> moonColumn = jnewarray<Arr<jboolean>>(av);
+   {
+      jint i = 0;
+      for (; (i < moons); (i++)) {
+         {
+            jint k = 0;
+            for (; (k < 4); (k++)) {
+               ((moonColumn)[jadd32((mx)[i], k)] = true);
+            }
+         }
+      }
+   }
+   Arr<jboolean> elsewhere = jnewarray<Arr<jboolean>>(256);
+   {
+      jint i = 0;
+      for (; (i < jmul32(av, aw)); (i++)) {
+         if (((!(moonColumn)[jrem32(i, av)]))) {
+            ((elsewhere)[((map)[i] & 255)] = true);
+         }
+      }
+   }
+   Arr<jboolean> marked = jnewarray<Arr<jboolean>>(jmul32(av, aw));
+   {
+      jint i = 0;
+      for (; (i < jmul32(av, aw)); (i++)) {
+         jint t = ((map)[i] & 255);
+         ((marked)[i] = ((moonTile)[t] || (!(elsewhere)[t])));
+      }
+   }
+   jint viewColumns = ((jadd32(PortConfig::view(), 19)) / 20);
+   Arr<jbyte> out = nullptr;
+   jint last = (mx)[0];
+   {
+      jint m = 1;
+      for (; (m < moons); (m++)) {
+         jint x = (mx)[m];
+         if (((jsub32(x, last) >= jadd32(viewColumns, 4)))) {
+            (last = x);
+            continue;
+         }
+         if (((out == nullptr))) {
+            (out = jnewarray<Arr<jbyte>>((map).length()));
+            System::arraycopy(map, 0, out, 0, (map).length());
+         }
+         PortConfig::patchMoon(map, out, marked, av, aw, x);
+      }
+   }
+   return ((out == nullptr) ? Arr<jbyte>(map) : Arr<jbyte>(out));
+}
+
+jint PortConfig::blockRepeats(Arr<jbyte> map, jint av, jint aw, jint x, jint y) {
+   jint n = 0;
+   {
+      jint v = 0;
+      for (; (jadd32(v, 4) <= aw); (v++)) {
+         {
+            jint u = 0;
+            for (; (jadd32(u, 4) <= av); (u++)) {
+               jboolean same = true;
+               {
+                  jint k = 0;
+                  for (; ((k < 16) && same); (k++)) {
+                     (same = ((map)[jadd32(jadd32(jmul32((jadd32(v, (k / 4))), av), u), (k % 4))] == (map)[jadd32(jadd32(jmul32((jadd32(y, (k / 4))), av), x), (k % 4))]));
+                  }
+               }
+               if ((same)) {
+                  (n++);
+               }
+            }
+         }
+      }
+   }
+   return n;
+}
+
+void PortConfig::patchMoon(Arr<jbyte> map, Arr<jbyte> out, Arr<jboolean> marked, jint av, jint aw, jint x) {
+   Arr<jboolean> rows = jnewarray<Arr<jboolean>>(aw);
+   {
+      jint r = 0;
+      for (; (r < aw); (r++)) {
+         {
+            jint k = 0;
+            for (; (k < 4); (k++)) {
+               if (((marked)[jadd32(jadd32(jmul32(r, av), x), k)])) {
+                  ((rows)[r] = true);
+               }
+            }
+         }
+      }
+   }
+   jint best = -1;
+   jint bestScore = -1;
+   jint bestDistance = 0;
+   {
+      jint c = 0;
+      for (; (jadd32(c, 4) <= av); (c++)) {
+         jboolean clean = true;
+         jint score = 0;
+         {
+            jint r = 0;
+            for (; ((r < aw) && clean); (r++)) {
+               if (((!(rows)[r]))) {
+                  continue;
+               }
+               {
+                  jint k = 0;
+                  for (; (k < 4); (k++)) {
+                     if (((marked)[jadd32(jadd32(jmul32(r, av), c), k)])) {
+                        (clean = false);
+                     }
+                  }
+               }
+               if (((((x > 0) && (c > 0)) && ((map)[jsub32(jadd32(jmul32(r, av), c), 1)] == (map)[jsub32(jadd32(jmul32(r, av), x), 1)])))) {
+                  (score++);
+               }
+               if (((((jadd32(x, 4) < av) && (jadd32(c, 4) < av)) && ((map)[jadd32(jadd32(jmul32(r, av), c), 4)] == (map)[jadd32(jadd32(jmul32(r, av), x), 4)])))) {
+                  (score++);
+               }
+            }
+         }
+         jint distance = ((c > x) ? jsub32(c, x) : jsub32(x, c));
+         if (((clean && (((score > bestScore) || ((score == bestScore) && (distance < bestDistance))))))) {
+            (best = c);
+            (bestScore = score);
+            (bestDistance = distance);
+         }
+      }
+   }
+   if (((best < 0))) {
+      return;
+   }
+   {
+      jint r = 0;
+      for (; (r < aw); (r++)) {
+         if (((rows)[r])) {
+            System::arraycopy(map, jadd32(jmul32(r, av), best), out, jadd32(jmul32(r, av), x), 4);
+         }
+      }
+   }
 }
 
 jint PortConfig::bufferState() {
@@ -371,6 +593,7 @@ void PortConfig::portDumpStatics(StateSink& sink) {
    sink.put("directTiles", PortConfig::directTiles);
    sink.put("desktop", PortConfig::desktop);
    sink.put("worldOnSides", PortConfig::worldOnSides);
+   sink.put("sky", PortConfig::sky);
    sink.put("inputBuffer", PortConfig::inputBuffer);
    sink.put("BUFFER_TICKS", PortConfig::BUFFER_TICKS);
    sink.put("BUFFER_KEYS", PortConfig::BUFFER_KEYS);

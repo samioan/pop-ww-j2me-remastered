@@ -61,6 +61,9 @@ PORT_PATCHES: list[tuple[str, str, str, int]] = [
     ("Actor.java", "            if (this.a_i > 67840 - Game.be) {\n               this.a_i = 67840 - Game.be;\n",
      "            if (this.a_i > PortConfig.span() - 4096 - Game.be) {\n               this.a_i = PortConfig.span() - 4096 - Game.be;\n", 1),
 
+    # the background map's repeated moons are thinned so a wide view shows one (PortConfig.thinMoons)
+    ("Game.java", "      b_Ab = a_Ab(b_Ab, ax);\n", "      b_Ab = PortConfig.skyLoaded(a_Ab(b_Ab, ax));\n", 1),
+
     # tile ring buffer: 19 columns (380 px) on the phone, ring() columns in a wide view
     ("Game.java", "            if ((var4 = (-var3 + 15) / 16) >= 19) {\n", f"            if ((var4 = (-var3 + 15) / 16) >= {R}) {{\n", 1),
     ("Game.java", "               if (bk < 0) {\n                  bk += 19;\n", f"               if (bk < 0) {{\n                  bk += {R};\n", 1),

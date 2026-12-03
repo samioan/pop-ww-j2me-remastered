@@ -3357,7 +3357,7 @@ void Game::m_m_I(jint var0) {
    (Game::av = ((var2)[0] & 255));
    (Game::aw = ((var2)[1] & 255));
    (Game::ax = jmul32(Game::av, Game::aw));
-   (Game::b_Ab = Game::m_a_Ab_ABI(Game::b_Ab, Game::ax));
+   (Game::b_Ab = PortConfig::skyLoaded(Game::m_a_Ab_ABI(Game::b_Ab, Game::ax)));
    (Game::c_Ab = Game::m_a_Ab_ABI(Game::c_Ab, Game::ax));
    (Game::d_Ab = Game::m_a_Ab_ABI(Game::d_Ab, Game::ax));
    System::gc();

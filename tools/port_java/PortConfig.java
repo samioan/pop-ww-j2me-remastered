@@ -100,9 +100,212 @@ final class PortConfig {
       return (view() - BASE) / 2 * 4 / 5 << 8;
    }
 
-   /** The screen width changed: the ring buffer is refilled next frame. */
+   /** The screen width changed: the moons are thinned for the new view and the ring buffer is refilled next frame. */
    static void widthChanged() {
+      if (sky != null && Game.b_Ab != null) {
+         Game.b_Ab = thinMoons(sky);
+      }
+
       Game.q_z = true;
+   }
+
+   /**
+    * The moon in a wide view. The night sky of the ship levels is plain background tiles (Game.b_Ab,
+    * one byte per cell, drawn 1:1 with the level), and the moon is a 4x4 block of tiles the level
+    * repeats along its length (level 1: columns 8, 36, 77, 96 and 112) so that the phone's 352-pixel
+    * view usually has one. A wider view shows two at once. In a wide view the map is drawn from a
+    * copy without the moons that would share the view with the last one kept, nor their reflections;
+    * the phone's width draws the map as loaded.
+    */
+   static byte[] sky;
+
+   /** The level's background map was loaded (Game.m): the map to draw, the same array at the phone's width. */
+   static byte[] skyLoaded(byte[] map) {
+      sky = map;
+      return thinMoons(map);
+   }
+
+   /**
+    * A moon is a 4x4 block of 16 different tiles that the map repeats, each tile appearing nowhere
+    * else; its reflection is every tile found only in moon columns. Left to right, a moon that starts
+    * within the view's width (plus its own) of the last one kept is removed: its columns, in each row
+    * holding moon or reflection tiles, are copied from the moonless 4 columns whose neighbours best
+    * match its own, so the stars and the waves continue.
+    */
+   static byte[] thinMoons(byte[] map) {
+      int av = Game.av;
+      int aw = Game.aw;
+      if (!wide() || map == null || av < 8 || aw < 4 || map.length < av * aw) {
+         return map;
+      }
+
+      int[] count = new int[256];
+      for (int i = 0; i < av * aw; i++) {
+         count[map[i] & 255]++;
+      }
+
+      // moons, scanned row by row, then ordered by column
+      int[] mx = new int[32];
+      int[] my = new int[32];
+      int moons = 0;
+      boolean[] moonTile = new boolean[256];
+      int[] seen = new int[256];
+      int stamp = 0;
+      for (int y = 0; y + 4 <= aw && moons < 32; y++) {
+         for (int x = 0; x + 4 <= av && moons < 32; x++) {
+            int c = count[map[y * av + x] & 255];
+            if (c < 2) {
+               continue;
+            }
+
+            stamp++;
+            boolean block = true;
+            for (int k = 0; k < 16 && block; k++) {
+               int t = map[(y + k / 4) * av + x + k % 4] & 255;
+               block = seen[t] != stamp && count[t] == c;
+               seen[t] = stamp;
+            }
+
+            if (block && blockRepeats(map, av, aw, x, y) == c) {
+               mx[moons] = x;
+               my[moons] = y;
+               moons++;
+               for (int k = 0; k < 16; k++) {
+                  moonTile[map[(y + k / 4) * av + x + k % 4] & 255] = true;
+               }
+            }
+         }
+      }
+
+      if (moons < 2) {
+         return map;
+      }
+
+      for (int i = 1; i < moons; i++) {
+         for (int j = i; j > 0 && (mx[j] < mx[j - 1] || mx[j] == mx[j - 1] && my[j] < my[j - 1]); j--) {
+            int t = mx[j];
+            mx[j] = mx[j - 1];
+            mx[j - 1] = t;
+            t = my[j];
+            my[j] = my[j - 1];
+            my[j - 1] = t;
+         }
+      }
+
+      boolean[] moonColumn = new boolean[av];
+      for (int i = 0; i < moons; i++) {
+         for (int k = 0; k < 4; k++) {
+            moonColumn[mx[i] + k] = true;
+         }
+      }
+
+      boolean[] elsewhere = new boolean[256];
+      for (int i = 0; i < av * aw; i++) {
+         if (!moonColumn[i % av]) {
+            elsewhere[map[i] & 255] = true;
+         }
+      }
+
+      boolean[] marked = new boolean[av * aw];
+      for (int i = 0; i < av * aw; i++) {
+         int t = map[i] & 255;
+         marked[i] = moonTile[t] || !elsewhere[t];
+      }
+
+      int viewColumns = (view() + 19) / 20;
+      byte[] out = null;
+      int last = mx[0];
+      for (int m = 1; m < moons; m++) {
+         int x = mx[m];
+         if (x - last >= viewColumns + 4) {
+            last = x;
+            continue;
+         }
+
+         if (out == null) {
+            out = new byte[map.length];
+            System.arraycopy(map, 0, out, 0, map.length);
+         }
+
+         patchMoon(map, out, marked, av, aw, x);
+      }
+
+      return out == null ? map : out;
+   }
+
+   /** How often the 4x4 block at (x, y) appears in the map. */
+   private static int blockRepeats(byte[] map, int av, int aw, int x, int y) {
+      int n = 0;
+      for (int v = 0; v + 4 <= aw; v++) {
+         for (int u = 0; u + 4 <= av; u++) {
+            boolean same = true;
+            for (int k = 0; k < 16 && same; k++) {
+               same = map[(v + k / 4) * av + u + k % 4] == map[(y + k / 4) * av + x + k % 4];
+            }
+
+            if (same) {
+               n++;
+            }
+         }
+      }
+
+      return n;
+   }
+
+   /** Replaces the moon in columns x..x+3 (and its reflection) with the best matching moonless columns. */
+   private static void patchMoon(byte[] map, byte[] out, boolean[] marked, int av, int aw, int x) {
+      boolean[] rows = new boolean[aw];
+      for (int r = 0; r < aw; r++) {
+         for (int k = 0; k < 4; k++) {
+            if (marked[r * av + x + k]) {
+               rows[r] = true;
+            }
+         }
+      }
+
+      int best = -1;
+      int bestScore = -1;
+      int bestDistance = 0;
+      for (int c = 0; c + 4 <= av; c++) {
+         boolean clean = true;
+         int score = 0;
+         for (int r = 0; r < aw && clean; r++) {
+            if (!rows[r]) {
+               continue;
+            }
+
+            for (int k = 0; k < 4; k++) {
+               if (marked[r * av + c + k]) {
+                  clean = false;
+               }
+            }
+
+            if (x > 0 && c > 0 && map[r * av + c - 1] == map[r * av + x - 1]) {
+               score++;
+            }
+
+            if (x + 4 < av && c + 4 < av && map[r * av + c + 4] == map[r * av + x + 4]) {
+               score++;
+            }
+         }
+
+         int distance = c > x ? c - x : x - c;
+         if (clean && (score > bestScore || score == bestScore && distance < bestDistance)) {
+            best = c;
+            bestScore = score;
+            bestDistance = distance;
+         }
+      }
+
+      if (best < 0) {
+         return;
+      }
+
+      for (int r = 0; r < aw; r++) {
+         if (rows[r]) {
+            System.arraycopy(map, r * av + best, out, r * av + x, 4);
+         }
+      }
    }
 
    /**

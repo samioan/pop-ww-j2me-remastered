@@ -20,6 +20,7 @@ struct PortConfig : Object {
    static inline jboolean directTiles{};
    static inline jboolean desktop{};
    static inline jboolean worldOnSides{};
+   static inline Arr<jbyte> sky{};
    static inline jboolean inputBuffer{};
    static inline jint BUFFER_TICKS{};
    static inline Arr<jint> BUFFER_KEYS{};
@@ -51,6 +52,10 @@ struct PortConfig : Object {
    static jint span();
    static jint lead();
    static void widthChanged();
+   static Arr<jbyte> skyLoaded(Arr<jbyte> map);
+   static Arr<jbyte> thinMoons(Arr<jbyte> map);
+   static jint blockRepeats(Arr<jbyte> map, jint av, jint aw, jint x, jint y);
+   static void patchMoon(Arr<jbyte> map, Arr<jbyte> out, Arr<jboolean> marked, jint av, jint aw, jint x);
    static jint bufferState();
    static jboolean bufferReads(jint action, jint state);
    static void inputTick();
